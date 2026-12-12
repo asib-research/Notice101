@@ -1,0 +1,132 @@
+# Notice 101 — Requirements
+
+Source of truth: `Assessment Brief.pdf` (primary), Master Development Instructions (secondary),
+wireframe-based UI specification (tertiary). This document separates **official assessment
+requirements** from **internal engineering targets**.
+
+## 1. Project Objective & Scope
+
+A small notice board on a single Flutter screen. Students see notices; unread items stand out;
+tapping a notice expands it in place, marks it read immediately, and a failed save rolls back
+kindly. English + Bangla, light + dark themes, mock API only.
+
+### In scope
+- Single Notices screen (list, filters, in-place expansion). No detail route.
+- Mock API over local JSON asset with artificial delays and deterministic one-shot failures.
+- Optimistic mark-as-read (individual + bulk) with rollback and Retry.
+- Read-state persistence across restarts.
+- Loading / Empty / Error / Caught-up states, pull-to-refresh, skeletons.
+- Full EN/BN localization, light/dark themes.
+- Feature-first Clean Architecture with Riverpod, go_router, dio, freezed, easy_localization.
+- Automated tests, documentation, screenshots, screen recording, AI usage log.
+
+### Out of scope / exclusions
+- Real backend, real API keys, real student data.
+- Random/flaky failures — only deterministic debug-controlled failures.
+- Navigation drawer, bottom nav, search, auth, profile, settings, extra branding.
+- Separate detail screen or route.
+- iOS/macOS/Linux desktop builds as deliverables (code remains platform-capable).
+- Database/ORM — SharedPreferences-level persistence only.
+
+## 2. Official Functional Requirements (from brief + Master Prompt)
+
+| ID | Requirement | Source |
+|----|-------------|--------|
+| FR01 | Notices fetched through a repository backed by a mock API serving local JSON (≈5s delay). Dio mock adapter or plain fake class acceptable. | Brief p.3; MP §7 |
+| FR02 | All / Unread filter chips, reactive unread count badge. | Brief p.3 |
+| FR03 | Pull-to-refresh. | Brief p.2 |
+| FR04 | Tap expands notice in place showing full localized body; no separate detail screen. | Brief p.2–3 |
+| FR05 | Optimistic mark-as-read on open; badge counts down immediately. | Brief p.2 |
+| FR06 | Optimistic Mark all read with same rollback semantics. | Brief p.3 |
+| FR07 | Individual and bulk rollback on save failure; unrelated successes preserved. | Brief p.2–3 |
+| FR08 | Friendly localized snackbar with Retry on failure; no raw errors. | Brief p.2 |
+| FR09 | Double-tap and concurrent-operation protection. | Brief p.3 |
+| FR10 | Successful read state survives app restart (local storage). | Brief p.3 |
+| FR11 | Skeleton loading visible for the full 5-second initial fetch. | Brief p.2 |
+| FR12 | Empty state (mock response disabled). | Brief p.2 |
+| FR13 | Error state with message + Retry; recovers after reconnect. | Brief p.2 |
+| FR14 | Unread filter empty view: friendly "You're all caught up". | Brief p.2 |
+| FR15 | Debug switch makes next load or save fail once (no random errors). | Brief p.3 |
+| FR16 | Mock JSON: 12 notices, English + Bangla (category, time, read flag). | Brief p.3 |
+| FR17 | English/Bangla via easy_localization; no hard-coded user text. | Brief p.3 |
+| FR18 | Light and dark themes; colors/spacing from theme. | Brief p.3 |
+| FR19 | Mandatory stack & architecture compliance (see §5). | Brief p.3; MP §3–6 |
+
+## 3. Optional / Bonus Requirements
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| BF01 | Category filter chips (prioritized — visible in wireframe). | After core verified |
+| BF02 | Swipe to mark read/unread with undo. | After core verified |
+| BF03 | Attachment chip when a notice has a link. | After core verified |
+
+## 4. Non-Functional Requirements (official)
+
+- Latest stable Flutter, Dart 3. (Brief p.3)
+- Stack: flutter_riverpod + riverpod_annotation codegen, go_router, dio, freezed,
+  easy_localization, build_runner, compatible JSON serialization.
+- Feature folders `features/<name>/{data,domain,presentation}`; screens never import data layer.
+- `flutter analyze` clean, code formatted.
+- Git repo with ≥3 meaningful commits; README with run instructions, key decisions,
+  what was cut, future work, and full AI usage prompt log.
+- Screenshots of every screen on one phone + 30-second screen recording.
+- Unread obvious without relying on color alone.
+- No raw errors/stack traces in UI; failed save "rolls back kindly".
+
+## 5. Mandatory Stack & Deliverables (official)
+
+Stack: Flutter stable / Dart 3 · flutter_riverpod · riverpod_annotation + riverpod_generator ·
+go_router · dio · freezed + freezed_annotation · easy_localization · build_runner ·
+JSON serialization (json_serializable or freezed/json). Supporting (to verify):
+shared_preferences, connectivity_plus, mocktail, flutter_test, integration_test.
+
+Deliverables: git repo (≥3 commits) · clean analyze + formatted · README + docs set ·
+AI_USAGE_LOG.md · screenshots of every state on one phone · 30s recording.
+
+## 6. Measurable Acceptance Criteria (internal targets)
+
+- AC-01: Cold start shows skeletons for ~5s, then populated list; pull-to-refresh repeats fetch.
+- AC-02: Unread count badge equals count of `is_read=false` in current dataset; decrements
+  instantly on open; restores on failed save.
+- AC-03: Tapping unread notice expands card, shows full localized body, triggers exactly
+  one POST; tapping again does not re-save.
+- AC-04: Forced save failure → card returns to unread, badge restored, dark snackbar with
+  Retry; Retry re-attempts the same operation once.
+- AC-05: Mark all read → all cards read instantly; forced failure → full rollback + snackbar.
+- AC-06: Read flags persist across real app restart (SharedPreferences hydrated into mock).
+- AC-07: Offline → error state; reconnect + Retry → list loads. Forced load failure once →
+  error state; second attempt succeeds.
+- AC-08: Debug empty mode → empty state; Unread filter with zero unread and no
+  temporarily visible expanded cards → caught-up state.
+- AC-09: EN/BN toggle changes all UI strings and notice content; light/dark both legible.
+- AC-10: `flutter analyze` zero issues; `dart format` clean; build_runner output reproducible.
+- AC-11: Tests cover repository contracts, optimistic/rollback/concurrency logic, and all
+  six UI states + caught-up.
+
+## 7. Requirements Traceability Matrix
+
+| Req | Source | Priority | Planned implementation | Verification | Status |
+|-----|--------|----------|------------------------|--------------|--------|
+| FR01 | Brief p.3 | Must | features/notices/data: Dio + mock adapter/interceptor, repository | Unit + widget tests | Pending |
+| FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Pending |
+| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Pending |
+| FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Pending |
+| FR05 | Brief p.2 | Must | Optimistic notifier update before save | Unit tests | Pending |
+| FR06 | Brief p.3 | Must | Bulk optimistic update | Unit tests | Pending |
+| FR07 | Brief p.2–3 | Must | Snapshot/rollback per affected IDs | Unit tests | Pending |
+| FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Pending |
+| FR09 | Brief p.3 | Must | Pending-op set, guards in notifier | Unit tests | Pending |
+| FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Pending |
+| FR11 | Brief p.2 | Must | Skeleton list during initial load (~5s) | Widget + integration | Pending |
+| FR12 | Brief p.2 | Must | AppEmptyState | Widget tests | Pending |
+| FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Pending |
+| FR14 | Brief p.2 | Must | Unread-filter empty variant | Widget tests | Pending |
+| FR15 | Brief p.3 | Must | DebugFlags (failNextLoad/failNextSave/empty) | Unit tests | Pending |
+| FR16 | Brief p.3 | Must | assets/data/notices.json (12 records) | Data validation test | Pending |
+| FR17 | Brief p.3 | Must | easy_localization en/bn assets | Widget tests | Pending |
+| FR18 | Brief p.3 | Must | ThemeData light/dark token sets | Widget tests | Pending |
+| FR19 | Brief p.3 | Must | Architecture per MP §5–6 | Analyze + review | Pending |
+| BF01–03 | Brief p.3 | Optional | Post-core, prioritized BF01 | — | Pending |
+
+Official requirements are preserved verbatim above; §6 ACs and the "Planned implementation"
+column are internal engineering targets, not assessment text.

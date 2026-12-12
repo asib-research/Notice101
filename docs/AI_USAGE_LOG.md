@@ -1,0 +1,2518 @@
+# Notice 101 — AI Usage Log
+
+Sequential record of prompts supplied to the AI agent (Devin) and the work performed.
+Prompts are reproduced verbatim where available. Missing historical prompts are requested
+from the project owner rather than reconstructed — none are currently missing: all four
+prompts below are the complete session history to date.
+
+Legend: **Phase** = controlled development phase the prompt authorized.
+**Review** = actual human review status (unknown until confirmed by owner).
+
+---
+
+## Entry 001 — Initial Assessment Brief Review
+
+- **Date:** 2026-12-12
+- **Phase:** Pre-development (read-only assessment understanding)
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Read and understand the attached `Assessment Brief.pdf`; acknowledge scope
+  and wait for the Master Development Prompt.
+- **Prompt (verbatim):**
+
+> I am preparing to develop Notice 101, a Flutter technical assessment project for 10 Minute School.
+>
+> Existing Project Environment
+> - Project name: `notice_101`
+> - Framework: Flutter
+> - Flutter SDK version: 3.50.2
+> - SDK version management: FVM
+> - Project initialization: Already completed
+>
+> I have attached the original `Assessment Brief.pdf`, which contains the official project requirements, technical constraints, UI wireframes, mock data, and submission deliverables.
+>
+> Your Current Task
+>
+> Carefully read and understand the entire attached assessment PDF, including every page, embedded image, UI wireframe, table, and mock JSON example.
+>
+> Pay particular attention to:
+>
+> - Project objectives and scope.
+> - Mandatory functional requirements.
+> - Optional bonus features.
+> - Exact UI wireframes and visual states.
+> - UI/UX requirements and suggested color palette.
+> - Required technology stack.
+> - Architectural constraints.
+> - Mock API contracts and behavior.
+> - Mock data requirements.
+> - Optimistic updates, rollback, retry, and double-tap protection.
+> - Local read-state persistence.
+> - English and Bangla localization.
+> - Light and dark themes.
+> - Testing and verification requirements.
+> - AI usage documentation.
+> - Final submission deliverables.
+> - Any ambiguities, inconsistencies, or missing specifications.
+>
+> Treat the original assessment PDF as the primary source of truth. Do not make assumptions or independently resolve conflicting requirements at this stage.
+>
+> Strict Restrictions
+>
+> This is a read-only assessment understanding phase.
+>
+> Do NOT:
+>
+> - Start project development or implementation.
+> - Create, modify, rename, move, or delete any files or folders.
+> - Reinitialize the existing Flutter project.
+> - Install, update, or remove dependencies.
+> - Modify Flutter, Dart, FVM, or environment configurations.
+> - Execute terminal commands.
+> - Generate application code.
+> - Implement UI components.
+> - Establish or modify the project architecture.
+> - Create documentation files.
+> - Perform Git operations.
+> - Start any development phase.
+> - Make independent technical or architectural decisions.
+> Expected Response
+>
+> Provide a concise acknowledgment covering:
+>
+> 1. Whether you successfully accessed and reviewed all pages of the original PDF.
+> 2. Whether you visually inspected all embedded UI wireframes.
+> 3. Your understanding of the project scope and mandatory requirements.
+> 4. Your understanding of the required technology stack and deliverables.
+> 5. Any identified ambiguities, inconsistencies, or missing specifications.
+> 6. Confirmation that no project files or environment configurations have been modified.
+> 7. Confirmation that you are waiting for the Master Development Prompt.
+>
+> If any part of the PDF or its embedded wireframes is inaccessible, report that limitation explicitly instead of guessing.
+>
+> Do not begin implementation under any circumstances until I provide the Master Development Prompt and explicitly authorize the relevant development phase.
+>
+> Keep your response concise, accurate, and token-efficient.
+>
+> Read, understand, acknowledge, and wait.
+> [Assessment Brief.pdf](file:///c%3A/Users/asifr/Downloads/Assessment%20Brief.pdf)
+
+- **Outcome:** PDF fully extracted (4 pages) via custom parser after no PDF tooling existed;
+  both embedded wireframe images decoded and text-extracted via Windows OCR (model cannot
+  render images — visual limitation disclosed). Text, palette, API table, mock JSON sample,
+  and deliverables captured. Ambiguities reported: 5s-vs-0.5s delay conflict; sample JSON
+  shows 5 of required 12 notices; Bangla conjuncts garbled in extraction.
+- **Files affected:** none (scratch files in `D:\tmp\pdfx` outside project).
+- **Human review:** pending owner confirmation.
+
+---
+
+## Entry 002 — Master Development Instructions
+
+- **Date:** 2026-12-12
+- **Phase:** Authorizes controlled phases 01–17
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Full project specification: role, stack, architecture, folder structure,
+  FR/BF requirements, wireframe UI spec, design system, mock API, ambiguity resolutions,
+  persistence, Riverpod/concurrency rules, localization, testing gates, documentation
+  deliverables, AI-usage logging, git restrictions, phase protocol, reporting format.
+- **Prompt (verbatim):** the complete "NOTICE 101 — MASTER DEVELOPMENT INSTRUCTIONS"
+  document as supplied by the owner (sections 1–23: Role/Objective/Environment; Source of
+  Truth; Mandatory Stack; Engineering Standards; Architecture & Dependency Rules; Folder
+  Structure; Functional Requirements FR01–FR19 + BF01–BF03; Wireframe-Based UI
+  Specification states A–F + UI Rules; Design System/Reusability/Accessibility; Mock
+  Dataset & API; Ambiguity Resolution; Persistence; Riverpod/Optimistic Updates/
+  Concurrency; Localization & Error Handling; Performance/Privacy/Security; Testing &
+  Quality Gates; Documentation & Deliverables; AI Usage & Developer Understanding; Git &
+  Workspace Restrictions; Controlled Development Phases 01–17; Token & Resource
+  Optimization; Phase Completion Report format; Current Authorization).
+- **Outcome:** Acknowledged all constraints; confirmed understanding of stack, FRs/BFs,
+  six-state single-screen UI spec, OCR limitation, proposed ambiguity resolutions, testing
+  and submission deliverables, AI logging, git restrictions, and phase gating. No commands,
+  files, or implementations performed.
+- **Human review:** pending owner confirmation.
+
+---
+
+## Entry 003 — Phase 01 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 01 — Environment & Workspace Verification (read-only)
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Verify project structure, FVM/Flutter/Dart, Android SDK/JDK, devices,
+  git status, config files; report blockers.
+- **Prompt (verbatim):**
+
+> # NOTICE 101 — MASTER DEVELOPMENT INSTRUCTIONS
+>
+> ## 1. Role, Objective & Environment
+>
+> Act as a Senior Flutter Engineer, Software Architect, UI/UX Engineer, QA Engineer, and Technical Documentation Specialist.
+>
+> Develop Notice 101 for the 10 Minute School technical assessment with high-quality, maintainable, reliable, scalable, testable, accessible, and production-quality engineering without overengineering.
+>
+> Existing environment:
+>
+> - Project: `notice_101`
+> - Flutter: 3.50.2 via FVM
+> - Project already initialized.
+> - Original `Assessment Brief.pdf` already reviewed.
+>
+> Do not recreate the project or modify SDK/environment configurations without approval. Use FVM-managed commands. Verify actual SDK and dependency compatibility during the authorized environment phase.
+>
+> ## 2. Source of Truth
+>
+> Priority:
+>
+> 1. Original assessment requirements.
+> 2. Original UI wireframes.
+> 3. Explicitly approved technical decisions.
+> 4. This master instruction.
+> 5. Engineering best practices.
+>
+> Maintain requirements traceability. Never silently omit or change requirements.
+>
+> Known limitation: you extracted wireframe text through OCR but could not visually inspect their layout. Do not claim visual inspection or pixel-perfect fidelity. Follow the detailed UI specification below. Actual screenshots will undergo separate visual review against the original PDF.
+>
+> ## 3. Mandatory Stack
+>
+> - Flutter and Dart 3
+> - flutter_riverpod
+> - riverpod_annotation and riverpod_generator
+> - go_router
+> - dio
+> - freezed and freezed_annotation
+> - easy_localization
+> - build_runner
+> - Compatible JSON serialization dependencies
+>
+> Proposed supporting dependencies:
+>
+> - shared_preferences for read-state persistence
+> - connectivity_plus for offline simulation
+> - mocktail where justified
+> - flutter_test and integration_test
+>
+> Verify compatible versions. No invented versions, unnecessary dependencies, dependency overrides, or alternative state management frameworks.
+>
+> Finalize supporting dependencies during architecture planning.
+>
+> ## 4. Engineering Standards
+>
+> Apply:
+>
+> - Feature-First Clean Architecture
+> - MVVM-style presentation with Riverpod
+> - SOLID, DRY, KISS, YAGNI
+> - Separation of Concerns
+> - Single Source of Truth
+> - Dependency Inversion and explicit DI
+> - Immutability
+> - Composition over inheritance
+> - Loose coupling and high cohesion
+> - Defensive programming
+> - Clean, readable, maintainable, testable code
+>
+> Use Repository, Mapper, Adapter, and reactive Observer patterns where appropriate. Use Factory only when justified.
+>
+> Prefer Riverpod-managed shared service instances over manual Singleton implementations.
+>
+> Avoid speculative abstractions, duplicated logic, unnecessary wrappers, global mutable state, premature optimization, and excessive architectural complexity.
+>
+> ## 5. Architecture & Dependency Rules
+>
+> Presentation:
+>
+> - Views, widgets, ViewModels/Notifiers, immutable presentation states.
+> - Depends on domain abstractions.
+> - No direct data-layer imports, Dio calls, storage access, or concrete repository construction.
+>
+> Domain:
+>
+> - Entities, repository contracts, use cases, business rules, typed failures.
+> - Independent of Flutter, Riverpod, Dio, persistence, and presentation.
+>
+> Data:
+>
+> - Freezed DTOs, JSON serialization, mappers, data sources, mock transport, persistence, repository implementations.
+> - Implements domain contracts.
+>
+> Composition:
+>
+> - Bootstrap, generated dependency providers, concrete dependency wiring, routing, app configuration.
+> - Keep implementation wiring outside views and ViewModels.
+>
+> Dependency direction: Presentation → Domain ← Data.
+>
+> Prefer declarative ConsumerWidget-based views. Use stateful widgets only for justified Flutter lifecycle requirements.
+>
+> ## 6. Folder Structure
+>
+> Use this baseline and refine only when justified:
+>
+> ```text
+> notice_101/
+> ├── assets/
+> │   ├── data/notices.json
+> │   └── translations/{en,bn}.json
+> ├── lib/
+> │   ├── main.dart
+> │   ├── app/
+> │   │   ├── app.dart
+> │   │   ├── bootstrap.dart
+> │   │   ├── providers/
+> │   │   └── routes/
+> │   ├── core/
+> │   │   ├── constants/
+> │   │   ├── errors/
+> │   │   ├── extensions/
+> │   │   ├── localization/
+> │   │   ├── network/
+> │   │   ├── responsive/
+> │   │   ├── storage/
+> │   │   ├── theme/
+> │   │   ├── utils/
+> │   │   └── widgets/
+> │   └── features/notices/
+> │       ├── data/
+> │       │   ├── datasources/
+> │       │   ├── models/
+> │       │   ├── mappers/
+> │       │   └── repositories/
+> │       ├── domain/
+> │       │   ├── entities/
+> │       │   ├── repositories/
+> │       │   └── usecases/
+> │       └── presentation/
+> │           ├── states/
+> │           ├── viewmodels/
+> │           ├── widgets/
+> │           └── views/notices/
+> │               ├── notices_view.dart
+> │               └── widgets/
+> ├── test/
+> ├── integration_test/
+> ├── docs/
+> ├── analysis_options.yaml
+> ├── pubspec.yaml
+> ├── pubspec.lock
+> └── README.md
+> ```
+>
+> Separate global, feature-specific, and screen-specific responsibilities. Mirror production structure in tests. Keep generated files beside sources.
+>
+> Create folders only when needed. No empty folders, placeholder implementations, duplicate components, unnecessary barrel exports, or dead code.
+>
+> ## 7. Functional Requirements
+>
+> Track these mandatory requirements:
+>
+> - FR01: Repository-backed local JSON Mock API.
+> - FR02: All/Unread filters and reactive unread count.
+> - FR03: Pull-to-refresh.
+> - FR04: In-place notice expansion with full localized body.
+> - FR05: Immediate optimistic mark-as-read on opening.
+> - FR06: Optimistic Mark all read.
+> - FR07: Individual and bulk rollback on failure.
+> - FR08: Friendly localized snackbar with Retry.
+> - FR09: Double-tap and concurrent-operation protection.
+> - FR10: Persistent successful read state across restarts.
+> - FR11: Five-second initial skeleton loading.
+> - FR12: Empty state.
+> - FR13: Error state with Retry and offline recovery.
+> - FR14: Friendly Unread caught-up state.
+> - FR15: Deterministic one-shot load/save failure controls.
+> - FR16: Exactly 12 bilingual fictional notices.
+> - FR17: English/Bangla localization.
+> - FR18: Light/dark themes.
+> - FR19: Mandatory architecture and technology compliance.
+>
+> Single primary Notices screen. Use GoRouter. No separate detail route.
+>
+> Optional features, only after core verification:
+>
+> - BF01: Category filter chips.
+> - BF02: Swipe to mark read/unread with Undo.
+> - BF03: Attachment chip when a notice has a link.
+>
+> Prioritize category filters because they appear in the wireframe. Optional features must not compromise mandatory functionality.
+>
+> ## 8. Wireframe-Based UI Specification
+>
+> The PDF contains six visual states of one screen, not six routes.
+>
+> ### A. Notices
+>
+> - Clean white light-mode background.
+> - Compact header: bold Notices title on the left, teal Mark all read action on the right.
+> - Filter chips beneath header, aligned left and wrapped naturally.
+> - Selected All chip: filled teal with white text.
+> - Unselected chips: outlined pill shapes.
+> - Wireframe shows All, Unread, Exams, Classes.
+> - Add the required unread count badge without disrupting the hierarchy.
+> - Vertically stacked rounded cards with subtle neutral borders and small consistent gaps.
+> - Each card: pale cyan rounded category-icon container on the left; title and time/category metadata in the middle; teal New label on the right for unread notices.
+> - Unread titles are prominent and bold.
+> - Read cards use subdued but accessible foregrounds and surfaces.
+> - No reliance on color alone for unread distinction.
+> - Preserve the calm, compact, scannable appearance.
+>
+> ### B. Notice Opened
+>
+> - Preserve the same header, filters, and list.
+> - Expand the selected notice in place.
+> - Display full localized body beneath its summary within the expanded notice component.
+> - The wireframe represents expanded content using three horizontal placeholder lines; the implemented UI must display actual text.
+> - Remove New immediately after optimistic read.
+> - Update unread count immediately.
+> - No navigation or detail screen.
+>
+> ### C. Save Failed
+>
+> - Restore affected unread indicators and count.
+> - Display dark bottom snackbar with friendly failure message and contrasting Retry action.
+> - Do not expose raw exceptions.
+> - Preserve unrelated successful operations.
+>
+> ### D. Loading
+>
+> - Notices heading.
+> - Five illustrated skeleton rows in the reference.
+> - Each row: rounded square icon placeholder, longer title line, shorter metadata line.
+> - Skeletons remain visible throughout the five-second initial fetch.
+> - No unrelated loading spinner replacing skeletons.
+>
+> ### E. Empty
+>
+> - Notices heading.
+> - Centered content group.
+> - Pale cyan circular background with notice/megaphone icon.
+> - Bold empty-state heading and muted supporting text.
+> - No unnecessary actions.
+> - Unread filter has its own friendly caught-up message.
+>
+> ### F. Error
+>
+> - Notices heading.
+> - Centered content group.
+> - Pale red circular background with warning icon.
+> - Bold error heading and muted recovery guidance.
+> - Compact teal rounded Retry button.
+>
+> ### UI Rules
+>
+> Follow the supplied visual hierarchy, relative spacing, card shapes, chip styles, icon placement, and state composition.
+>
+> No additional dashboard, navigation drawer, bottom navigation, search, authentication, profile, settings, or unrelated branding.
+>
+> Exact typography sizes, radii, spacing, dark-mode colors, and unread badge placement are unspecified. Define consistent tokens during design planning and document decisions.
+>
+> Use actual screenshots for visual comparison. Never claim exact visual equivalence without review.
+>
+> ## 9. Design System, Reusability & Accessibility
+>
+> Official suggested palette:
+>
+> - Primary: #0891B2
+> - Accent surface: #E6F6FA
+> - Foreground: #0F2530
+> - Error: #E5484D
+>
+> Centralize ColorScheme, TextTheme, spacing, radii, elevation, icon sizes, layout constraints, component styles, skeleton colors, semantic colors, light/dark themes.
+>
+> Use ThemeExtension where justified. No scattered hard-coded colors or spacing.
+>
+> Create one canonical reusable implementation per actual responsibility.
+>
+> Potential global components: AppButton, AppFilterChip, AppBadge, AppEmptyState, AppErrorState, AppSkeleton, AppSnackbar, ResponsiveContainer.
+>
+> Potential feature components: NoticeCard, NoticeList, NoticeFilterBar, NoticeCategoryIcon, NoticeExpandedContent, NoticeListSkeleton, NoticeAttachmentChip.
+>
+> Do not create wrappers or components without practical value.
+>
+> Support small/large phones, reasonable tablet layouts, portrait/landscape, SafeArea, text scaling, long bilingual content, natural chip wrapping, accessible contrast, semantic labels, and appropriate touch targets.
+>
+> ## 10. Mock Dataset & API
+>
+> Use exactly 12 fictional bilingual notices.
+>
+> Preserve the five supplied records n_001–n_005 and their semantic content. Add seven compatible fictional records. Correct only confirmed PDF extraction artifacts in Bangla and document corrections.
+>
+> Fields:
+>
+> - id
+> - category
+> - title_en
+> - title_bn
+> - body_en
+> - body_bn
+> - published_at
+> - is_read
+> - Optional attachment field if approved.
+>
+> Use stable unique IDs and deterministic read/unread distribution.
+>
+> Implement a Dio-compatible local mock transport:
+>
+> ```text
+> GET /notices
+> GET /notices?filter=unread
+> POST /notices/{id}/read
+> POST /notices/read-all
+> ```
+>
+> Response contracts:
+>
+> - GET: server_time, notices.
+> - Individual read: id, is_read.
+> - Bulk read: updated count.
+>
+> Maintain authoritative read flags in mock API memory, initialized from persisted state. Successful saves must affect subsequent GET responses. Never mutate bundled JSON at runtime.
+>
+> No real server, API keys, random failures, or real student data.
+>
+> ## 11. Ambiguity Resolution
+>
+> Proposed decisions requiring confirmation during planning:
+>
+> - GET delay: 5 seconds, prioritizing explicit loading-state requirements.
+> - POST delay: 500 milliseconds, reflecting the general mock API guidance.
+> - Dataset: original five plus seven fictional records.
+> - Time-only published_at: deterministic documented normalization for localized display; do not invent historical dates as source facts.
+> - Connectivity-aware mock transport for the specified offline test.
+> - Empty-response debug mode equivalent to disabling the mock response.
+> - Category filters prioritized after core functionality.
+>
+> Provide deterministic debug controls:
+>
+> - Fail next load once.
+> - Fail next save once.
+> - Return empty dataset.
+>
+> One-shot failures reset after consumption. Offline errors recover after reconnection and Retry.
+>
+> Keep debug controls unobtrusive and outside normal production UX. Document demonstration instructions.
+>
+> ## 12. Persistence
+>
+> Use one lightweight persistence strategy, preferably SharedPreferences subject to architecture approval.
+>
+> Persist successful read flags by stable notice ID. Hydrate authoritative mock state at startup.
+>
+> Requirements:
+>
+> - Individual and bulk successful reads survive actual restart.
+> - Failed operations never become permanently persisted.
+> - Explicit storage failure handling.
+> - Safe handling of obsolete identifiers.
+> - Consistency between persisted and mock API state.
+> - No unnecessary database or duplicate cache.
+>
+> Define and test failure consistency and recovery.
+>
+> ## 13. Riverpod, Optimistic Updates & Concurrency
+>
+> Use generated Riverpod providers and immutable states.
+>
+> Manage notices, loading, refreshing, errors, active filters, expanded IDs, pending operations, and retry context.
+>
+> Derive unread count and filtered collections from authoritative state. No separately mutable duplicate counters.
+>
+> Individual read:
+>
+> 1. Expand in place.
+> 2. Capture affected previous state.
+> 3. Optimistically mark read and update count.
+> 4. Execute save.
+> 5. Commit successful result.
+> 6. On failure, restore affected state and offer Retry.
+>
+> Already-read notices must not trigger redundant saves.
+>
+> Bulk read follows the same optimistic/commit/rollback principles.
+>
+> Use simple serialization or targeted guards to handle:
+>
+> - Double taps and repeated Retry.
+> - Concurrent individual saves.
+> - Individual/bulk conflicts.
+> - Refresh during pending saves.
+> - Stale responses.
+> - Provider disposal.
+> - Restart during unfinished operations.
+>
+> Rollback must not overwrite unrelated successful changes.
+>
+> Define and test expanded-notice behavior when marking read under the Unread filter.
+>
+> Maintain deterministic filtering, ordering, stable identity, refresh consistency, and appropriate empty-list refresh support.
+>
+> Use selective subscriptions where useful. No unnecessary state duplication.
+>
+> ## 14. Localization & Error Handling
+>
+> Use easy_localization with synchronized en/bn translation keys.
+>
+> Localize every user-facing string, including titles, filters, categories, badges, actions, empty/error states, snackbar messages, semantics, dates/times, and optional features.
+>
+> Display localized notice titles and bodies.
+>
+> Provide an unobtrusive, documented locale/theme demonstration mechanism without unnecessary screens.
+>
+> Handle typed API, connectivity, serialization, asset, storage, identifier, and unexpected failures.
+>
+> No raw errors or stack traces in UI. No silently swallowed failures.
+>
+> ## 15. Performance, Privacy & Security
+>
+> Use lazy lists, stable keys, efficient filtering, targeted rebuilds, controlled async operations, proper disposal, and minimal initialization.
+>
+> No unnecessary background processing, permissions, analytics, tracking, sensitive data, credentials, or unapproved network requests.
+>
+> Avoid unsupported security or performance claims.
+>
+> ## 16. Testing & Quality Gates
+>
+> Implement meaningful tests covering:
+>
+> Unit:
+>
+> - Domain rules, repository, JSON mapping, API contracts, delays, one-shot failures, persistence, filters/counts, optimistic individual/bulk updates, rollback, Retry, concurrency.
+>
+> Widget:
+>
+> - All six wireframe states, caught-up state, chips, badge, expansion, snackbar/Retry, localization, themes, responsive layout, accessibility.
+>
+> Integration:
+>
+> - Actual five-second skeleton.
+> - Fetch, refresh, expand, individual/bulk read.
+> - Failed saves, rollback, Retry.
+> - Offline error and reconnection.
+> - Actual restart persistence.
+> - Approved bonus features.
+>
+> Use deterministic timing, isolated storage, and legitimate test doubles. Distinguish actual device/restart verification from simulated tests.
+>
+> Internal quality target: at least 95% meaningful non-generated line coverage where practical; not an official assessment requirement.
+>
+> No meaningless coverage-padding tests.
+>
+> Maintain zero analyzer issues, clean formatting, reproducible codegen, no dead code, unused imports, unjustified suppressions, or unfinished production placeholders.
+>
+> Use FVM-managed verification commands:
+>
+> - `fvm flutter pub get`
+> - `fvm dart run build_runner build`
+> - `fvm dart format` with appropriate source paths
+> - `fvm flutter analyze`
+> - `fvm flutter test --coverage`
+>
+> Run integration/build verification at appropriate milestones. Verify generated-file reproducibility.
+>
+> Report actual results only.
+>
+> ## 17. Documentation & Deliverables
+>
+> Maintain accurate, concise, project-specific documentation:
+>
+> - README.md
+> - docs/REQUIREMENTS.md
+> - docs/PROJECT_ANALYSIS.md
+> - docs/ARCHITECTURE.md
+> - docs/DESIGN_SYSTEM.md
+> - docs/MOCK_API.md
+> - docs/LOCAL_STORAGE.md
+> - docs/TESTING.md
+> - docs/TEST_CASES.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/AI_USAGE_LOG.md
+> - docs/HANDOVER.md
+> - docs/screenshots/
+>
+> Consolidate overlapping documents where appropriate.
+>
+> README must include overview, features, stack, architecture, folder structure, setup, codegen, run/test instructions, failure demonstration, screenshots, recording reference, key decisions, limitations, omitted features, future improvements, and AI usage summary with complete prompt-log link.
+>
+> Maintain requirements traceability and actual verification status.
+>
+> Required deliverables:
+>
+> - Git repository with at least three meaningful commits.
+> - Clean flutter analyze and formatted code.
+> - Complete README and AI prompt log.
+> - Actual screenshots of every required state on one consistent phone.
+> - Required 30-second screen recording.
+>
+> Capture actual Notices, Expanded, Rollback, Loading, Empty, Error, and Caught-up states. Include EN/BN and light/dark evidence where practical.
+>
+> Never substitute AI-generated mockups for actual screenshots.
+>
+> ## 18. AI Usage & Developer Understanding
+>
+> AI usage is explicitly permitted and must be documented.
+>
+> Maintain `docs/AI_USAGE_LOG.md` from the first authorized documentation phase.
+>
+> Record actual prompts sequentially, preserving their original text, tool, phase, purpose, outcomes, and actual human review.
+>
+> Include the initial assessment review prompt, this master prompt, subsequent phase prompts, and relevant ChatGPT-assisted planning. Request any missing original prompts from me; do not reconstruct them as exact historical text.
+>
+> Never include credentials or fabricate authorship, prompts, tests, or review history.
+>
+> Provide concise explanations of important files and design decisions so I can understand and explain every submitted file and architectural choice.
+>
+> ## 19. Git & Workspace Restrictions
+>
+> Operate only within the authorized project workspace.
+>
+> No unrelated account, repository, credential, or file access.
+>
+> Preserve legitimate attribution and generated/license notices.
+>
+> Use meaningful Conventional Commits, committed pubspec.lock, appropriate .gitignore, and no secrets/build outputs.
+>
+> Do not commit, amend, rewrite, push, pull, fetch, change repository visibility, create a license, or perform remote operations without explicit authorization.
+>
+> No external file creation or environment modification without approval.
+>
+> ## 20. Controlled Development Phases
+>
+> Execute only the explicitly authorized phase:
+>
+> 01 — Environment & Workspace Verification
+> 02 — Assessment & Wireframe Analysis
+> 03 — Architecture & Technical Planning
+> 04 — Existing Project Configuration & Dependencies
+> 05 — Core Foundation & Design System
+> 06 — Domain Layer
+> 07 — Data Layer & Mock API
+> 08 — Local Storage
+> 09 — Riverpod State Management
+> 10 — Wireframe-Based UI Implementation
+> 11 — Localization, Themes & Accessibility
+> 12 — Approved Bonus Features
+> 13 — Comprehensive Testing
+> 14 — Performance & Quality Audit
+> 15 — Professional Documentation
+> 16 — Actual Screenshots & Screen Recording
+> 17 — Final Submission Readiness
+>
+> For each phase:
+>
+> - Inspect relevant existing files.
+> - Identify scope, risks, dependencies, and acceptance criteria.
+> - Make only authorized changes.
+> - Preserve unrelated functionality.
+> - Run necessary targeted verification.
+> - Record actual decisions and results.
+> - Stop and wait for approval.
+>
+> Never proceed automatically or declare completion with unmet acceptance criteria.
+>
+> ## 21. Token & Resource Optimization
+>
+> - Treat this master prompt as persistent project guidance.
+> - Do not repeat it in subsequent reports.
+> - Read unchanged files only when necessary.
+> - Inspect relevant file ranges instead of repeatedly dumping entire files.
+> - Avoid redundant tool calls, tests, builds, and dependency installation.
+> - Prefer targeted checks during development and comprehensive checks at milestones.
+> - Keep documentation accurate and non-duplicative.
+> - Keep responses concise and technically sufficient.
+> - Do not sacrifice correctness, required testing, or assessment compliance to save tokens.
+>
+> ## 22. Phase Completion Report
+>
+> Return only:
+>
+> ```text
+> Phase:
+> Status: PASS / PARTIAL / BLOCKED
+>
+> Completed:
+> Files Created/Modified/Removed:
+> Technical Decisions:
+> Verification Commands & Actual Results:
+> Satisfied/Remaining Requirement IDs:
+> Issues & Limitations:
+> Developer Understanding:
+> User Actions Required:
+> Next Phase:
+> Readiness: READY / NOT READY
+> ```
+>
+> Report meaningful information only. No fabricated verification.
+>
+> ## 23. Current Authorization
+>
+> Acknowledge these master instructions.
+>
+> Confirm understanding of:
+>
+> - Existing FVM Flutter 3.50.2 project.
+> - Mandatory assessment requirements and stack.
+> - Architecture and engineering standards.
+> - Detailed wireframe-based UI specification.
+> - Visual inspection limitation.
+> - Proposed ambiguity resolutions.
+> - Testing and submission deliverables.
+> - AI usage documentation.
+> - Git/workspace restrictions.
+> - Controlled phase execution.
+>
+> Identify immediate blockers or conflicts concisely.
+>
+> Do not execute commands, create files, modify the project, install dependencies, or begin implementation.
+>
+> Do not execute Phase 01 yet.
+>
+> Wait for my explicit Phase 01 authorization.
+>
+> ---
+>
+> Phase 01 — Environment & Workspace Verification
+>
+> Execute Phase 01 only, following the acknowledged Master Development Instructions.
+>
+> Scope
+>
+> Perform read-only verification of the existing `notice_101` project and development environment.
+>
+> Verify:
+>
+> - Current workspace path and Flutter project structure.
+> - Project name and initialization status.
+> - FVM installation, version, SDK configuration, and project SDK resolution.
+> - Flutter 3.50.2, Dart version, and SDK compatibility.
+> - Android SDK, installed platforms, build tools, and platform tools.
+> - Java/JDK version and Flutter JDK configuration.
+> - Android toolchain readiness.
+> - Available physical devices and emulators.
+> - Git installation and local repository status.
+> - Existing pubspec.yaml, pubspec.lock, analysis_options.yaml, .gitignore, and FVM configuration.
+> - Existing Android/iOS project configuration and platform support.
+> - Availability of the original assessment brief.
+> - Environment blockers relevant to development, testing, code generation, and Android builds.
+>
+> Use targeted read-only commands, including `fvm flutter --version`, `fvm flutter doctor -v`, and `fvm flutter devices`, where appropriate.
+>
+> Do not repeat equivalent checks unnecessarily.
+>
+> Restrictions
+> - Do not recreate or modify the project.
+> - Do not create, modify, move, rename, or delete files.
+> - Do not install dependencies or run pub get.
+> - Do not upgrade or downgrade SDKs or tools.
+> - Do not change environment variables or configurations.
+> - Do not run code generation, tests, or builds.
+> - Do not initialize Git, commit, or perform remote operations.
+> - Do not access unrelated workspaces or credentials.
+> - Do not resolve discovered issues without approval.
+> - Do not start Phase 02.
+>
+> Report any unavoidable tool-generated side effects or environment limitations.
+>
+> Acceptance Criteria
+> - Existing project and FVM SDK configuration verified.
+> - Required development tools and versions identified.
+> - Android development readiness established.
+> - Available testing devices identified.
+> - Relevant configuration files and Git status inspected.
+> - Blockers and required manual actions clearly reported.
+> - No unauthorized changes.
+>
+> Return the concise phase completion report defined in the Master Prompt, including actual verification results and readiness for Phase 02.
+>
+> Stop and wait for approval.
+
+- **Outcome:** PASS. Flutter 3.50.2/Dart 3.14.2 verified; Android SDK 37 + JDK 17 ready;
+  TECNO KF8 device + 2 AVDs; git repo empty (0 commits); no .fvmrc pin; stray
+  `material_ui` dependency flagged; `fvm` shim silent in agent shell (PATH flutter works);
+  Visual Studio absent (non-blocking). Full report delivered; deferred items queued for
+  Phase 04. No project files modified.
+- **Human review:** pending owner confirmation.
+
+---
+
+## Entry 004 — Phase 02 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 02 — Assessment & Wireframe Analysis (documentation only)
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Produce requirements/analysis/design-system/technical-decisions docs and
+  initialize this AI usage log from the extracted brief.
+- **Prompt (verbatim):**
+
+> # NOTICE 101 — MASTER DEVELOPMENT INSTRUCTIONS
+>
+> ## 1. Role, Objective & Environment
+>
+> Act as a Senior Flutter Engineer, Software Architect, UI/UX Engineer, QA Engineer, and Technical Documentation Specialist.
+>
+> Develop Notice 101 for the 10 Minute School technical assessment with high-quality, maintainable, reliable, scalable, testable, accessible, and production-quality engineering without overengineering.
+>
+> Existing environment:
+>
+> - Project: `notice_101`
+> - Flutter: 3.50.2 via FVM
+> - Project already initialized.
+> - Original `Assessment Brief.pdf` already reviewed.
+>
+> Do not recreate the project or modify SDK/environment configurations without approval. Use FVM-managed commands. Verify actual SDK and dependency compatibility during the authorized environment phase.
+>
+> ## 2. Source of Truth
+>
+> Priority:
+>
+> 1. Original assessment requirements.
+> 2. Original UI wireframes.
+> 3. Explicitly approved technical decisions.
+> 4. This master instruction.
+> 5. Engineering best practices.
+>
+> Maintain requirements traceability. Never silently omit or change requirements.
+>
+> Known limitation: you extracted wireframe text through OCR but could not visually inspect their layout. Do not claim visual inspection or pixel-perfect fidelity. Follow the detailed UI specification below. Actual screenshots will undergo separate visual review against the original PDF.
+>
+> ## 3. Mandatory Stack
+>
+> - Flutter and Dart 3
+> - flutter_riverpod
+> - riverpod_annotation and riverpod_generator
+> - go_router
+> - dio
+> - freezed and freezed_annotation
+> - easy_localization
+> - build_runner
+> - Compatible JSON serialization dependencies
+>
+> Proposed supporting dependencies:
+>
+> - shared_preferences for read-state persistence
+> - connectivity_plus for offline simulation
+> - mocktail where justified
+> - flutter_test and integration_test
+>
+> Verify compatible versions. No invented versions, unnecessary dependencies, dependency overrides, or alternative state management frameworks.
+>
+> Finalize supporting dependencies during architecture planning.
+>
+> ## 4. Engineering Standards
+>
+> Apply:
+>
+> - Feature-First Clean Architecture
+> - MVVM-style presentation with Riverpod
+> - SOLID, DRY, KISS, YAGNI
+> - Separation of Concerns
+> - Single Source of Truth
+> - Dependency Inversion and explicit DI
+> - Immutability
+> - Composition over inheritance
+> - Loose coupling and high cohesion
+> - Defensive programming
+> - Clean, readable, maintainable, testable code
+>
+> Use Repository, Mapper, Adapter, and reactive Observer patterns where appropriate. Use Factory only when justified.
+>
+> Prefer Riverpod-managed shared service instances over manual Singleton implementations.
+>
+> Avoid speculative abstractions, duplicated logic, unnecessary wrappers, global mutable state, premature optimization, and excessive architectural complexity.
+>
+> ## 5. Architecture & Dependency Rules
+>
+> Presentation:
+>
+> - Views, widgets, ViewModels/Notifiers, immutable presentation states.
+> - Depends on domain abstractions.
+> - No direct data-layer imports, Dio calls, storage access, or concrete repository construction.
+>
+> Domain:
+>
+> - Entities, repository contracts, use cases, business rules, typed failures.
+> - Independent of Flutter, Riverpod, Dio, persistence, and presentation.
+>
+> Data:
+>
+> - Freezed DTOs, JSON serialization, mappers, data sources, mock transport, persistence, repository implementations.
+> - Implements domain contracts.
+>
+> Composition:
+>
+> - Bootstrap, generated dependency providers, concrete dependency wiring, routing, app configuration.
+> - Keep implementation wiring outside views and ViewModels.
+>
+> Dependency direction: Presentation → Domain ← Data.
+>
+> Prefer declarative ConsumerWidget-based views. Use stateful widgets only for justified Flutter lifecycle requirements.
+>
+> ## 6. Folder Structure
+>
+> Use this baseline and refine only when justified:
+>
+> ```text
+> notice_101/
+> ├── assets/
+> │   ├── data/notices.json
+> │   └── translations/{en,bn}.json
+> ├── lib/
+> │   ├── main.dart
+> │   ├── app/
+> │   │   ├── app.dart
+> │   │   ├── bootstrap.dart
+> │   │   ├── providers/
+> │   │   └── routes/
+> │   ├── core/
+> │   │   ├── constants/
+> │   │   ├── errors/
+> │   │   ├── extensions/
+> │   │   ├── localization/
+> │   │   ├── network/
+> │   │   ├── responsive/
+> │   │   ├── storage/
+> │   │   ├── theme/
+> │   │   ├── utils/
+> │   │   └── widgets/
+> │   └── features/notices/
+> │       ├── data/
+> │       │   ├── datasources/
+> │       │   ├── models/
+> │       │   ├── mappers/
+> │       │   └── repositories/
+> │       ├── domain/
+> │       │   ├── entities/
+> │       │   ├── repositories/
+> │       │   └── usecases/
+> │       └── presentation/
+> │           ├── states/
+> │           ├── viewmodels/
+> │           ├── widgets/
+> │           └── views/notices/
+> │               ├── notices_view.dart
+> │               └── widgets/
+> ├── test/
+> ├── integration_test/
+> ├── docs/
+> ├── analysis_options.yaml
+> ├── pubspec.yaml
+> ├── pubspec.lock
+> └── README.md
+> ```
+>
+> Separate global, feature-specific, and screen-specific responsibilities. Mirror production structure in tests. Keep generated files beside sources.
+>
+> Create folders only when needed. No empty folders, placeholder implementations, duplicate components, unnecessary barrel exports, or dead code.
+>
+> ## 7. Functional Requirements
+>
+> Track these mandatory requirements:
+>
+> - FR01: Repository-backed local JSON Mock API.
+> - FR02: All/Unread filters and reactive unread count.
+> - FR03: Pull-to-refresh.
+> - FR04: In-place notice expansion with full localized body.
+> - FR05: Immediate optimistic mark-as-read on opening.
+> - FR06: Optimistic Mark all read.
+> - FR07: Individual and bulk rollback on failure.
+> - FR08: Friendly localized snackbar with Retry.
+> - FR09: Double-tap and concurrent-operation protection.
+> - FR10: Persistent successful read state across restarts.
+> - FR11: Five-second initial skeleton loading.
+> - FR12: Empty state.
+> - FR13: Error state with Retry and offline recovery.
+> - FR14: Friendly Unread caught-up state.
+> - FR15: Deterministic one-shot load/save failure controls.
+> - FR16: Exactly 12 bilingual fictional notices.
+> - FR17: English/Bangla localization.
+> - FR18: Light/dark themes.
+> - FR19: Mandatory architecture and technology compliance.
+>
+> Single primary Notices screen. Use GoRouter. No separate detail route.
+>
+> Optional features, only after core verification:
+>
+> - BF01: Category filter chips.
+> - BF02: Swipe to mark read/unread with Undo.
+> - BF03: Attachment chip when a notice has a link.
+>
+> Prioritize category filters because they appear in the wireframe. Optional features must not compromise mandatory functionality.
+>
+> ## 8. Wireframe-Based UI Specification
+>
+> The PDF contains six visual states of one screen, not six routes.
+>
+> ### A. Notices
+>
+> - Clean white light-mode background.
+> - Compact header: bold Notices title on the left, teal Mark all read action on the right.
+> - Filter chips beneath header, aligned left and wrapped naturally.
+> - Selected All chip: filled teal with white text.
+> - Unselected chips: outlined pill shapes.
+> - Wireframe shows All, Unread, Exams, Classes.
+> - Add the required unread count badge without disrupting the hierarchy.
+> - Vertically stacked rounded cards with subtle neutral borders and small consistent gaps.
+> - Each card: pale cyan rounded category-icon container on the left; title and time/category metadata in the middle; teal New label on the right for unread notices.
+> - Unread titles are prominent and bold.
+> - Read cards use subdued but accessible foregrounds and surfaces.
+> - No reliance on color alone for unread distinction.
+> - Preserve the calm, compact, scannable appearance.
+>
+> ### B. Notice Opened
+>
+> - Preserve the same header, filters, and list.
+> - Expand the selected notice in place.
+> - Display full localized body beneath its summary within the expanded notice component.
+> - The wireframe represents expanded content using three horizontal placeholder lines; the implemented UI must display actual text.
+> - Remove New immediately after optimistic read.
+> - Update unread count immediately.
+> - No navigation or detail screen.
+>
+> ### C. Save Failed
+>
+> - Restore affected unread indicators and count.
+> - Display dark bottom snackbar with friendly failure message and contrasting Retry action.
+> - Do not expose raw exceptions.
+> - Preserve unrelated successful operations.
+>
+> ### D. Loading
+>
+> - Notices heading.
+> - Five illustrated skeleton rows in the reference.
+> - Each row: rounded square icon placeholder, longer title line, shorter metadata line.
+> - Skeletons remain visible throughout the five-second initial fetch.
+> - No unrelated loading spinner replacing skeletons.
+>
+> ### E. Empty
+>
+> - Notices heading.
+> - Centered content group.
+> - Pale cyan circular background with notice/megaphone icon.
+> - Bold empty-state heading and muted supporting text.
+> - No unnecessary actions.
+> - Unread filter has its own friendly caught-up message.
+>
+> ### F. Error
+>
+> - Notices heading.
+> - Centered content group.
+> - Pale red circular background with warning icon.
+> - Bold error heading and muted recovery guidance.
+> - Compact teal rounded Retry button.
+>
+> ### UI Rules
+>
+> Follow the supplied visual hierarchy, relative spacing, card shapes, chip styles, icon placement, and state composition.
+>
+> No additional dashboard, navigation drawer, bottom navigation, search, authentication, profile, settings, or unrelated branding.
+>
+> Exact typography sizes, radii, spacing, dark-mode colors, and unread badge placement are unspecified. Define consistent tokens during design planning and document decisions.
+>
+> Use actual screenshots for visual comparison. Never claim exact visual equivalence without review.
+>
+> ## 9. Design System, Reusability & Accessibility
+>
+> Official suggested palette:
+>
+> - Primary: #0891B2
+> - Accent surface: #E6F6FA
+> - Foreground: #0F2530
+> - Error: #E5484D
+>
+> Centralize ColorScheme, TextTheme, spacing, radii, elevation, icon sizes, layout constraints, component styles, skeleton colors, semantic colors, light/dark themes.
+>
+> Use ThemeExtension where justified. No scattered hard-coded colors or spacing.
+>
+> Create one canonical reusable implementation per actual responsibility.
+>
+> Potential global components: AppButton, AppFilterChip, AppBadge, AppEmptyState, AppErrorState, AppSkeleton, AppSnackbar, ResponsiveContainer.
+>
+> Potential feature components: NoticeCard, NoticeList, NoticeFilterBar, NoticeCategoryIcon, NoticeExpandedContent, NoticeListSkeleton, NoticeAttachmentChip.
+>
+> Do not create wrappers or components without practical value.
+>
+> Support small/large phones, reasonable tablet layouts, portrait/landscape, SafeArea, text scaling, long bilingual content, natural chip wrapping, accessible contrast, semantic labels, and appropriate touch targets.
+>
+> ## 10. Mock Dataset & API
+>
+> Use exactly 12 fictional bilingual notices.
+>
+> Preserve the five supplied records n_001–n_005 and their semantic content. Add seven compatible fictional records. Correct only confirmed PDF extraction artifacts in Bangla and document corrections.
+>
+> Fields:
+>
+> - id
+> - category
+> - title_en
+> - title_bn
+> - body_en
+> - body_bn
+> - published_at
+> - is_read
+> - Optional attachment field if approved.
+>
+> Use stable unique IDs and deterministic read/unread distribution.
+>
+> Implement a Dio-compatible local mock transport:
+>
+> ```text
+> GET /notices
+> GET /notices?filter=unread
+> POST /notices/{id}/read
+> POST /notices/read-all
+> ```
+>
+> Response contracts:
+>
+> - GET: server_time, notices.
+> - Individual read: id, is_read.
+> - Bulk read: updated count.
+>
+> Maintain authoritative read flags in mock API memory, initialized from persisted state. Successful saves must affect subsequent GET responses. Never mutate bundled JSON at runtime.
+>
+> No real server, API keys, random failures, or real student data.
+>
+> ## 11. Ambiguity Resolution
+>
+> Proposed decisions requiring confirmation during planning:
+>
+> - GET delay: 5 seconds, prioritizing explicit loading-state requirements.
+> - POST delay: 500 milliseconds, reflecting the general mock API guidance.
+> - Dataset: original five plus seven fictional records.
+> - Time-only published_at: deterministic documented normalization for localized display; do not invent historical dates as source facts.
+> - Connectivity-aware mock transport for the specified offline test.
+> - Empty-response debug mode equivalent to disabling the mock response.
+> - Category filters prioritized after core functionality.
+>
+> Provide deterministic debug controls:
+>
+> - Fail next load once.
+> - Fail next save once.
+> - Return empty dataset.
+>
+> One-shot failures reset after consumption. Offline errors recover after reconnection and Retry.
+>
+> Keep debug controls unobtrusive and outside normal production UX. Document demonstration instructions.
+>
+> ## 12. Persistence
+> Use one lightweight persistence strategy, preferably SharedPreferences subject to architecture approval.
+>
+> Persist successful read flags by stable notice ID. Hydrate authoritative mock state at startup.
+>
+> Requirements:
+>
+> - Individual and bulk successful reads survive actual restart.
+> - Failed operations never become permanently persisted.
+> - Explicit storage failure handling.
+> - Safe handling of obsolete identifiers.
+> - Consistency between persisted and mock API state.
+> - No unnecessary database or duplicate cache.
+>
+> Define and test failure consistency and recovery.
+>
+> ## 13. Riverpod, Optimistic Updates & Concurrency
+>
+> Use generated Riverpod providers and immutable states.
+>
+> Manage notices, loading, refreshing, errors, active filters, expanded IDs, pending operations, and retry context.
+>
+> Derive unread count and filtered collections from authoritative state. No separately mutable duplicate counters.
+>
+> Individual read:
+>
+> 1. Expand in place.
+> 2. Capture affected previous state.
+> 3. Optimistically mark read and update count.
+> 4. Execute save.
+> 5. Commit successful result.
+> 6. On failure, restore affected state and offer Retry.
+>
+> Already-read notices must not trigger redundant saves.
+>
+> Bulk read follows the same optimistic/commit/rollback principles.
+>
+> Use simple serialization or targeted guards to handle:
+>
+> - Double taps and repeated Retry.
+> - Concurrent individual saves.
+> - Individual/bulk conflicts.
+> - Refresh during pending saves.
+> - Stale responses.
+> - Provider disposal.
+> - Restart during unfinished operations.
+>
+> Rollback must not overwrite unrelated successful changes.
+>
+> Define and test expanded-notice behavior when marking read under the Unread filter.
+>
+> Maintain deterministic filtering, ordering, stable identity, refresh consistency, and appropriate empty-list refresh support.
+>
+> Use selective subscriptions where useful. No unnecessary state duplication.
+>
+> ## 14. Localization & Error Handling
+>
+> Use easy_localization with synchronized en/bn translation keys.
+>
+> Localize every user-facing string, including titles, filters, categories, badges, actions, empty/error states, snackbar messages, semantics, dates/times, and optional features.
+>
+> Display localized notice titles and bodies.
+>
+> Provide an unobtrusive, documented locale/theme demonstration mechanism without unnecessary screens.
+>
+> Handle typed API, connectivity, serialization, asset, storage, identifier, and unexpected failures.
+>
+> No raw errors or stack traces in UI. No silently swallowed failures.
+>
+> ## 15. Performance, Privacy & Security
+>
+> Use lazy lists, stable keys, efficient filtering, targeted rebuilds, controlled async operations, proper disposal, and minimal initialization.
+>
+> No unnecessary background processing, permissions, analytics, tracking, sensitive data, credentials, or unapproved network requests.
+>
+> Avoid unsupported security or performance claims.
+>
+> ## 16. Testing & Quality Gates
+>
+> Implement meaningful tests covering:
+>
+> Unit:
+>
+> - Domain rules, repository, JSON mapping, API contracts, delays, one-shot failures, persistence, filters/counts, optimistic individual/bulk updates, rollback, Retry, concurrency.
+>
+> Widget:
+>
+> - All six wireframe states, caught-up state, chips, badge, expansion, snackbar/Retry, localization, themes, responsive layout, accessibility.
+>
+> Integration:
+>
+> - Actual five-second skeleton.
+> - Fetch, refresh, expand, individual/bulk read.
+> - Failed saves, rollback, Retry.
+> - Offline error and reconnection.
+> - Actual restart persistence.
+> - Approved bonus features.
+>
+> Use deterministic timing, isolated storage, and legitimate test doubles. Distinguish actual device/restart verification from simulated tests.
+>
+> Internal quality target: at least 95% meaningful non-generated line coverage where practical; not an official assessment requirement.
+>
+> No meaningless coverage-padding tests.
+>
+> Maintain zero analyzer issues, clean formatting, reproducible codegen, no dead code, unused imports, unjustified suppressions, or unfinished production placeholders.
+>
+> Use FVM-managed verification commands:
+>
+> - `fvm flutter pub get`
+> - `fvm dart run build_runner build`
+> - `fvm dart format` with appropriate source paths
+> - `fvm flutter analyze`
+> - `fvm flutter test --coverage`
+>
+> Run integration/build verification at appropriate milestones. Verify generated-file reproducibility.
+>
+> Report actual results only.
+>
+> ## 17. Documentation & Deliverables
+>
+> Maintain accurate, concise, project-specific documentation:
+>
+> - README.md
+> - docs/REQUIREMENTS.md
+> - docs/PROJECT_ANALYSIS.md
+> - docs/ARCHITECTURE.md
+> - docs/DESIGN_SYSTEM.md
+> - docs/MOCK_API.md
+> - docs/LOCAL_STORAGE.md
+> - docs/TESTING.md
+> - docs/TEST_CASES.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/AI_USAGE_LOG.md
+> - docs/HANDOVER.md
+> - docs/screenshots/
+>
+> Consolidate overlapping documents where appropriate.
+>
+> README must include overview, features, stack, architecture, folder structure, setup, codegen, run/test instructions, failure demonstration, screenshots, recording reference, key decisions, limitations, omitted features, future improvements, and AI usage summary with complete prompt-log link.
+>
+> Maintain requirements traceability and actual verification status.
+>
+> Required deliverables:
+>
+> - Git repository with at least three meaningful commits.
+> - Clean flutter analyze and formatted code.
+> - Complete README and AI prompt log.
+> - Actual screenshots of every required state on one consistent phone.
+> - Required 30-second screen recording.
+>
+> Capture actual Notices, Expanded, Rollback, Loading, Empty, Error, and Caught-up states. Include EN/BN and light/dark evidence where practical.
+>
+> Never substitute AI-generated mockups for actual screenshots.
+>
+> ## 18. AI Usage & Developer Understanding
+>
+> AI usage is explicitly permitted and must be documented.
+>
+> Maintain `docs/AI_USAGE_LOG.md` from the first authorized documentation phase.
+>
+> Record actual prompts sequentially, preserving their original text, tool, phase, purpose, outcomes, and actual human review.
+>
+> Include the initial assessment review prompt, this master prompt, subsequent phase prompts, and relevant ChatGPT-assisted planning. Request any missing original prompts from me; do not reconstruct them as exact historical text.
+>
+> Never include credentials or fabricate authorship, prompts, tests, or review history.
+>
+> Provide concise explanations of important files and design decisions so I can understand and explain every submitted file and architectural choice.
+>
+> ## 19. Git & Workspace Restrictions
+>
+> Operate only within the authorized project workspace.
+>
+> No unrelated account, repository, credential, or file access.
+>
+> Preserve legitimate attribution and generated/license notices.
+>
+> Use meaningful Conventional Commits, committed pubspec.lock, appropriate .gitignore, and no secrets/build outputs.
+>
+> Do not commit, amend, rewrite, push, pull, fetch, change repository visibility, create a license, or perform remote operations without explicit authorization.
+>
+> No external file creation or environment modification without approval.
+>
+> ## 20. Controlled Development Phases
+>
+> Execute only the explicitly authorized phase:
+>
+> 01 — Environment & Workspace Verification
+> 02 — Assessment & Wireframe Analysis
+> 03 — Architecture & Technical Planning
+> 04 — Existing Project Configuration & Dependencies
+> 05 — Core Foundation & Design System
+> 06 — Domain Layer
+> 07 — Data Layer & Mock API
+> 08 — Local Storage
+> 09 — Riverpod State Management
+> 10 — Wireframe-Based UI Implementation
+> 11 — Localization, Themes & Accessibility
+> 12 — Approved Bonus Features
+> 13 — Comprehensive Testing
+> 14 — Performance & Quality Audit
+> 15 — Professional Documentation
+> 16 — Actual Screenshots & Screen Recording
+> 17 — Final Submission Readiness
+>
+> For each phase:
+>
+> - Inspect relevant existing files.
+> - Identify scope, risks, dependencies, and acceptance criteria.
+> - Make only authorized changes.
+> - Preserve unrelated functionality.
+> - Run necessary targeted verification.
+> - Record actual decisions and results.
+> - Stop and wait for approval.
+>
+> Never proceed automatically or declare completion with unmet acceptance criteria.
+>
+> ## 21. Token & Resource Optimization
+>
+> - Treat this master prompt as persistent project guidance.
+> - Do not repeat it in subsequent reports.
+> - Read unchanged files only when necessary.
+> - Inspect relevant file ranges instead of repeatedly dumping entire files.
+> - Avoid redundant tool calls, tests, builds, and dependency installation.
+> - Prefer targeted checks during development and comprehensive checks at milestones.
+> - Keep documentation accurate and non-duplicative.
+> - Keep responses concise and technically sufficient.
+> - Do not sacrifice correctness, required testing, or assessment compliance to save tokens.
+>
+> ## 22. Phase Completion Report
+>
+> Return only:
+>
+> ```text
+> Phase:
+> Status: PASS / PARTIAL / BLOCKED
+>
+> Completed:
+> Files Created/Modified/Removed:
+> Technical Decisions:
+> Verification Commands & Actual Results:
+> Satisfied/Remaining Requirement IDs:
+> Issues & Limitations:
+> Developer Understanding:
+> User Actions Required:
+> Next Phase:
+> Readiness: READY / NOT READY
+> ```
+>
+> Report meaningful information only. No fabricated verification.
+>
+> ## 23. Current Authorization
+>
+> Acknowledge these master instructions.
+>
+> Confirm understanding of:
+>
+> - Existing FVM Flutter 3.50.2 project.
+> - Mandatory assessment requirements and stack.
+> - Architecture and engineering standards.
+> - Detailed wireframe-based UI specification.
+> - Visual inspection limitation.
+> - Proposed ambiguity resolutions.
+> - Testing and submission deliverables.
+> - AI usage documentation.
+> - Git/workspace restrictions.
+> - Controlled phase execution.
+>
+> Identify immediate blockers or conflicts concisely.
+>
+> Do not execute commands, create files, modify the project, install dependencies, or begin implementation.
+>
+> Do not execute Phase 01 yet.
+>
+> Wait for my explicit Phase 01 authorization.
+>
+> ---
+>
+> Phase 02 — Assessment & Wireframe Analysis
+>
+> Execute Phase 02 only under the acknowledged Master Development Instructions.
+>
+> Phase 01 is accepted. Environment/configuration issues are deferred to Phase 04.
+>
+> Scope
+>
+> Use the original Assessment Brief.pdf, previously extracted assessment content, and Master Prompt UI specification.
+>
+> Perform complete requirements and UI/UX analysis before implementation.
+>
+> Create:
+>
+> - `docs/REQUIREMENTS.md`
+> - `docs/PROJECT_ANALYSIS.md`
+> - `docs/DESIGN_SYSTEM.md`
+> - `docs/TECHNICAL_DECISIONS.md`
+> - `docs/AI_USAGE_LOG.md`
+> Requirements
+> REQUIREMENTS.md
+>
+> Include:
+>
+> - Project objectives, scope, constraints, and exclusions.
+> - All FR01–FR19 and BF01–BF03 from the Master Prompt.
+> - Non-functional requirements.
+> - Measurable acceptance criteria.
+> - Mandatory stack and deliverables.
+> - Requirements Traceability Matrix with source page, requirement ID, priority, planned implementation, verification method, and current status.
+>
+> Preserve official requirements separately from internal engineering targets.
+>
+> PROJECT_ANALYSIS.md
+>
+> Include:
+>
+> - Functional and technical analysis.
+> - Single-screen application behavior.
+> - User interaction flows.
+> - Individual and bulk optimistic update/rollback flows.
+> - Filtering, expansion, refresh, persistence, Retry, and concurrency scenarios.
+> - Mock API contracts and dataset analysis.
+> - Edge cases, risks, constraints, and acceptance scenarios.
+> DESIGN_SYSTEM.md
+>
+> Document the preliminary UI specification for all six wireframe states and the caught-up state.
+>
+> Include:
+>
+> - Official suggested palette.
+> - Layout hierarchy.
+> - Header, filter chips, unread badge, cards, category icons, metadata, and expanded content.
+> - Loading skeletons, empty/error states, and rollback snackbar.
+> - Reusable component responsibilities.
+> - Proposed typography, spacing, radii, responsive layout, accessibility, and light/dark design tokens.
+>
+> Clearly distinguish assessment-defined visuals from proposed design decisions.
+>
+> You previously inspected wireframes through OCR only. Do not claim direct visual inspection or pixel-perfect equivalence. Use the detailed Master Prompt specification and flag uncertain visual details for human review.
+>
+> TECHNICAL_DECISIONS.md
+>
+> Record the following approved assessment interpretations:
+>
+> - GET delay: 5 seconds.
+> - POST delay: 500 milliseconds.
+> - Preserve five supplied notices and add seven fictional bilingual notices.
+> - Correct only confirmed Bangla extraction artifacts.
+> - Connectivity-aware mock API for offline error/recovery testing.
+> - Deterministic one-shot load/save failures.
+> - Empty-response debug mode.
+> - Prioritize category filters after mandatory functionality.
+> - Single-screen scope with in-place expansion.
+>
+> Document these as project decisions, not verbatim official requirements.
+>
+> Keep exact timestamp normalization, persistence implementation, concurrency strategy, dependency versions, and architecture details pending Phase 03.
+>
+> Record Phase 04 pending actions:
+>
+> - Pin Flutter 3.50.2 using FVM.
+> - Resolve FVM command execution.
+> - Verify and remove material_ui if unused and unnecessary.
+> - Use Windows-native Flutter commands.
+> - Rename initial Git branch to main after explicit authorization.
+> AI_USAGE_LOG.md
+>
+> Initialize the required sequential AI prompt log.
+>
+> Record available original prompts verbatim, including initial assessment review, Master Prompt, Phase 01, and Phase 02.
+>
+> Request missing original prompts instead of reconstructing them.
+>
+> Record actual AI-assisted work and reported verification outcomes. Do not invent human review or historical actions.
+>
+> Restrictions
+> - Documentation-only phase.
+> - Create or modify only the five authorized documentation files.
+> - No application code, assets, dependencies, SDK changes, or project configuration changes.
+> - No Git operations.
+> - No tests, builds, or code generation.
+> - No external scratch files or unrelated workspace access.
+> - Do not repeat Phase 01 verification.
+> - Do not finalize Phase 03 architecture.
+> - Do not begin Phase 03.
+> Acceptance Criteria
+> - All official assessment requirements mapped.
+> - Mandatory and optional scope clearly separated.
+> - All six wireframe states and caught-up state documented.
+> - API contracts, user flows, risks, and edge cases documented.
+> - Ambiguities and approved interpretations explicitly recorded.
+> - Measurable acceptance criteria and traceability established.
+> - AI usage log initialized accurately.
+> - No implementation or unauthorized changes.
+>
+> Review documentation consistency against the assessment and Master Prompt.
+>
+> Return the concise Master Prompt phase completion report with actual results, unresolved decisions, and readiness for Phase 03.
+>
+> Stop and wait for approval.
+
+- **Outcome:** Created the five authorized docs. REQUIREMENTS.md maps all FRs/BFs with RTM;
+  PROJECT_ANALYSIS.md covers flows, API contracts, edge cases, risks; DESIGN_SYSTEM.md
+  documents all six states + caught-up with official vs proposed tokens separated and
+  OCR limitation flagged; TECHNICAL_DECISIONS.md records TD-01–TD-07 plus Phase 04
+  pending actions; this log initialized with entries 001–004.
+- **Human review:** pending owner confirmation.
+
+## Entry 005 — Phase 03 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 03 — Architecture & Technical Planning (documentation only)
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Finalize Clean Architecture, file tree, dependency matrix, mock API,
+  persistence, Riverpod state/concurrency design, UI/design-system architecture,
+  testing architecture; produce ARCHITECTURE.md, MOCK_API.md, LOCAL_STORAGE.md.
+- **Prompt (verbatim):**
+
+> # Phase 03 — Architecture & Technical Planning
+>
+> Execute Phase 03 only under the acknowledged Master Development Instructions.
+>
+> Phase 02 is accepted. Use the existing requirements, project analysis, design system, and technical decisions as the planning baseline.
+>
+> ## 1. Architecture
+>
+> Finalize Feature-First Clean Architecture with MVVM-style presentation and Riverpod codegen.
+>
+> Define:
+>
+> - Application bootstrap and composition root.
+> - Presentation, domain, and data responsibilities.
+> - Strict dependency direction and import boundaries.
+> - Repository contracts and implementations.
+> - Domain entities, Freezed DTOs, mappers, use cases, and typed failures.
+> - Riverpod-generated dependency providers and ViewModels.
+> - Application-scoped services and provider lifecycles.
+> - GoRouter configuration for the single Notices screen.
+> - Complete request, response, state, and persistence data flows.
+>
+> Apply SOLID, DRY, KISS, YAGNI, SoC, SSOT, explicit DI, immutability, loose coupling, and high cohesion.
+>
+> Use Repository, MVVM, Mapper, Adapter, and reactive Observer patterns where justified.
+>
+> Prefer Riverpod-managed shared instances over manual Singletons. Avoid unnecessary abstraction.
+>
+> ## 2. Exact Folder & File Structure
+>
+> Design the complete proposed production and test file tree.
+>
+> Clearly separate:
+>
+> - Application-level configuration.
+> - Global constants, utilities, extensions, services, theme, responsive layout, errors, and reusable widgets.
+> - Feature-specific data, domain, and presentation layers.
+> - Feature-level reusable widgets.
+> - Screen-specific widgets.
+> - Assets and localization.
+> - Unit, widget, and integration tests.
+> - Documentation.
+>
+> For every proposed file, specify its responsibility and dependency boundaries.
+>
+> Use descriptive, consistent naming and one canonical implementation per responsibility.
+>
+> Do not plan empty directories, placeholder files, redundant interfaces, duplicate components, or unnecessary wrappers.
+>
+> Do not create the proposed application files yet.
+>
+> ## 3. Dependency Planning
+>
+> Prepare a dependency matrix containing:
+>
+> - Package name.
+> - Proposed compatible version.
+> - Runtime or development dependency.
+> - Responsibility.
+> - Justification.
+> - Mandatory or supporting classification.
+> - Compatibility verification status.
+>
+> Include all assessment-mandated packages and required code-generation dependencies.
+>
+> Evaluate:
+>
+> - shared_preferences
+> - connectivity_plus
+> - mocktail
+> - JSON serialization dependencies
+> - Any genuinely necessary supporting package
+>
+> Prefer minimal dependencies and SDK capabilities.
+>
+> Do not invent versions or claim compatibility without evidence. Mark unverified versions as pending Phase 04 resolution.
+>
+> Do not install or resolve dependencies in this phase.
+>
+> ## 4. Mock API & Dataset Architecture
+>
+> Finalize:
+>
+> - Dio-compatible mock adapter design.
+> - JSON asset loading and validation.
+> - All four required endpoint contracts.
+> - Authoritative in-memory read state.
+> - GET 5-second and POST 500-millisecond delays.
+> - Deterministic one-shot failure controls.
+> - Empty-response simulation.
+> - Connectivity-aware offline behavior.
+> - Typed failure mapping.
+> - Stable notice identifiers.
+> - Exact timestamp normalization and localized display strategy.
+>
+> Preserve the original five notices and plan seven additional bilingual fictional notices.
+>
+> Do not implement the dataset or API yet.
+>
+> ## 5. Persistence Strategy
+>
+> Evaluate and finalize lightweight read-state persistence.
+>
+> Prefer SharedPreferences if sufficient for this scope.
+>
+> Define:
+>
+> - Storage API and schema.
+> - Stable storage keys.
+> - Initialization and hydration.
+> - Individual and bulk read persistence.
+> - Consistency between mock memory and durable storage.
+> - Storage failure handling.
+> - Obsolete identifier handling.
+> - Restart recovery.
+> - Behavior when the application terminates during an unfinished operation.
+>
+> Avoid unnecessary databases and duplicate caches.
+>
+> Ensure successful saves survive restarts and failed saves do not persist incorrect read flags.
+>
+> ## 6. Riverpod State & Concurrency
+>
+> Define the immutable presentation state and generated provider graph.
+>
+> Include:
+>
+> - Authoritative notice collection.
+> - Loading, refreshing, empty, and error states.
+> - Active filters and expanded notice state.
+> - Derived unread count and filtered collection.
+> - Pending individual and bulk operations.
+> - Retry context.
+> - Provider lifecycle and disposal.
+>
+> Design deterministic state transitions for individual and bulk optimistic updates, success, failure, rollback, and Retry.
+>
+> Finalize a simple concurrency strategy covering:
+>
+> - Double taps.
+> - Concurrent individual operations.
+> - Individual/bulk conflicts.
+> - Refresh during pending saves.
+> - Stale asynchronous responses.
+> - Repeated Retry.
+> - Provider disposal.
+> - Persistence consistency.
+>
+> Rollback must not overwrite unrelated successful operations.
+>
+> Explicitly define expanded-notice behavior under the Unread filter.
+>
+> Define category-filter interaction and notice ordering.
+>
+> Document the strategy using concise state-transition tables or sequence diagrams.
+>
+> ## 7. UI & Design System Architecture
+>
+> Refine the existing DESIGN_SYSTEM.md.
+>
+> Finalize proposed:
+>
+> - Light/dark theme architecture.
+> - ColorScheme and TextTheme.
+> - Global color, spacing, radius, typography, and icon tokens.
+> - Component theming.
+> - Responsive constraints and breakpoints.
+> - Accessible contrast and touch targets.
+> - English/Bangla typography and text scaling.
+> - Global versus feature-specific reusable components.
+> - Single-screen composition for all required visual states.
+>
+> Preserve the original wireframe hierarchy and suggested palette.
+>
+> Keep unspecified visual details clearly identified as project decisions.
+>
+> Define an unobtrusive mechanism for demonstrating locale, theme, and debug failure scenarios without introducing unnecessary screens.
+>
+> ## 8. Testing Architecture
+>
+> Plan meaningful unit, widget, and integration tests mapped to FR01–FR19 and approved bonus features.
+>
+> Define:
+>
+> - Test directory structure.
+> - Dependency overrides and test doubles.
+> - Deterministic timing.
+> - Isolated persistence.
+> - Mock API contract tests.
+> - Optimistic update and rollback tests.
+> - Concurrency regression tests.
+> - Localization, theme, responsive, and accessibility tests.
+> - Actual device and restart verification.
+> - Non-generated coverage measurement.
+>
+> Do not create or execute tests yet.
+>
+> ## 9. Authorized Documentation
+>
+> Create:
+>
+> - `docs/ARCHITECTURE.md`
+> - `docs/MOCK_API.md`
+> - `docs/LOCAL_STORAGE.md`
+>
+> Update only where necessary:
+>
+> - `docs/REQUIREMENTS.md`
+> - `docs/PROJECT_ANALYSIS.md`
+> - `docs/DESIGN_SYSTEM.md`
+> - `docs/TECHNICAL_DECISIONS.md`
+> - `docs/AI_USAGE_LOG.md`
+>
+> Include concise architecture diagrams, provider dependency graph, exact proposed file tree, dependency matrix, data flows, state transitions, persistence schema, testing strategy, and justified technical decisions.
+>
+> Avoid duplicating existing documentation.
+>
+> Append this actual prompt verbatim to the AI usage log.
+>
+> ## 10. Restrictions
+>
+> - Planning and documentation only.
+> - No application code, assets, or test implementation.
+> - No dependency installation or manifest changes.
+> - No SDK, FVM, or environment changes.
+> - No builds, tests, or code generation.
+> - No Git operations.
+> - No external scratch files or unrelated workspace access.
+> - Do not repeat Phase 01 or Phase 02 work.
+> - Do not begin Phase 04.
+>
+> ## 11. Acceptance Criteria
+>
+> - Complete architecture and dependency boundaries defined.
+> - Exact proposed file/folder structure established.
+> - Package selection justified with honest compatibility status.
+> - Mock API and persistence architecture finalized.
+> - Riverpod provider graph and immutable state designed.
+> - Optimistic updates, rollback, Retry, and concurrency strategy finalized.
+> - UI component ownership and design tokens defined.
+> - Testing architecture mapped to requirements.
+> - Technical decisions and AI prompt log updated.
+> - No unauthorized implementation or configuration changes.
+>
+> Return the concise Master Prompt phase completion report.
+>
+> Highlight any decisions requiring my approval before Phase 04.
+>
+> Stop and wait for authorization.
+
+- **Outcome:** Created ARCHITECTURE.md (layers, bootstrap, full file tree with per-file
+  responsibilities, provider graph, data flows, mock adapter design, concurrency/state
+  machine incl. rollback sequencing and unread-filter expansion rule, UI architecture,
+  testing architecture), MOCK_API.md (4 endpoint contracts, delays, one-shot failures,
+  offline mapping, dataset plan, timestamp normalization), LOCAL_STORAGE.md
+  (SharedPreferences schema, hydration, consistency rules). Updated
+  TECHNICAL_DECISIONS.md (TD resolutions). Dependency matrix kept honest: all versions
+  pending Phase 04 `pub add` resolution.
+- **Human review:** pending owner confirmation.
+
+## Entry 006 — Phase 04 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 04 — Existing Project Configuration & Dependencies
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Pin FVM SDK, configure dependencies, project config, verify scaffold;
+  incorporate approved decisions incl. revised Unread-filter behavior.
+- **Prompt (verbatim):**
+
+> # Phase 04 — Existing Project Configuration & Dependencies
+>
+> Execute Phase 04 only under the acknowledged Master Development Instructions.
+>
+> Phase 03 is accepted, subject to the following approved decisions and corrections.
+>
+> ## 1. Approved Decisions
+>
+> - Resolve compatible stable dependencies using the existing Flutter 3.50.2 / Dart 3.14.2 SDK.
+> - Pin Flutter 3.50.2 through FVM.
+> - Remove `material_ui` after confirming it is unused and unnecessary.
+> - Rename the existing unborn Git branch from `master` to `main`.
+> - Use Windows-native PowerShell/CMD commands.
+> - Retain SharedPreferences, Dio mock adapter, and the planned Riverpod architecture.
+>
+> Do not upgrade or downgrade Flutter, Dart, or other development tools.
+>
+> ## 2. Required Architecture Correction
+>
+> Revise the Unread filter behavior:
+>
+> - Opening an unread notice expands it in place.
+> - Optimistically mark it read and decrement the unread count immediately.
+> - Temporarily retain the expanded notice in the Unread list so its full body remains readable.
+> - Remove the read notice from the Unread list when collapsed or when leaving the filter.
+> - On save failure, restore its unread state and count, preserve readable content, and show Retry.
+> - Derive temporary visibility without duplicating authoritative read state.
+>
+> Define the caught-up state consistently with this behavior.
+>
+> Update relevant architecture, requirements, analysis, and technical decision documentation.
+>
+> Keep concurrency protection correct but minimal. Retain sequence/epoch guards only where justified. Avoid unnecessary state-machine complexity.
+>
+> ## 3. FVM Configuration
+>
+> - Configure the existing project to use Flutter 3.50.2.
+> - Generate or update `.fvmrc` through the supported FVM workflow.
+> - Ensure appropriate FVM cache/symlink exclusions in `.gitignore`.
+> - Verify project-local SDK resolution.
+> - Resolve the previously reported FVM command-output issue using Windows-native execution.
+> - Verify FVM-managed Flutter and Dart commands work correctly.
+>
+> If FVM execution remains blocked, report the exact issue and stop before relying on an unverified SDK.
+>
+> ## 4. Dependency Configuration
+>
+> Inspect and update the existing `pubspec.yaml`.
+>
+> Required runtime dependencies:
+>
+> - flutter_riverpod
+> - riverpod_annotation
+> - go_router
+> - dio
+> - freezed_annotation
+> - json_annotation
+> - easy_localization
+> - shared_preferences
+> - connectivity_plus
+>
+> Required development dependencies:
+>
+> - flutter_test
+> - integration_test
+> - flutter_lints
+> - build_runner
+> - riverpod_generator
+> - freezed
+> - json_serializable
+> - mocktail, if justified by the approved testing plan
+>
+> Retain other existing dependencies only when justified.
+>
+> Use compatible stable versions. Resolve interdependent code-generation packages together where necessary.
+>
+> Do not blindly force the newest version if incompatible.
+>
+> No prerelease packages, dependency overrides, unnecessary generators, or duplicate-purpose packages.
+>
+> Do not add an easy_localization generator unless genuinely required.
+>
+> Run dependency resolution and report actual resolved direct dependency versions.
+>
+> Preserve `pubspec.lock`.
+>
+> ## 5. Project Configuration
+>
+> - Preserve the existing project name `notice_101`.
+> - Set an appropriate project description.
+> - Review SDK constraints against the pinned environment.
+> - Review `analysis_options.yaml` and retain appropriate lint rules.
+> - Review `.gitignore` for Flutter, FVM, IDE, generated caches, build artifacts, and sensitive files.
+> - Preserve existing platform scaffolding and application identifiers.
+> - Rename the initial Git branch to `main` using a method appropriate for an unborn branch.
+>
+> No commits, remote configuration, pushes, or repository visibility changes.
+>
+> Do not declare asset paths before their corresponding assets exist.
+>
+> Do not create empty directories or placeholder architecture files.
+>
+> ## 6. Documentation
+>
+> Update only relevant existing documentation:
+>
+> - `docs/ARCHITECTURE.md`
+> - `docs/REQUIREMENTS.md`
+> - `docs/PROJECT_ANALYSIS.md`
+> - `docs/TECHNICAL_DECISIONS.md`
+> - `docs/AI_USAGE_LOG.md`
+>
+> Record:
+>
+> - Actual resolved dependency versions and responsibilities.
+> - FVM configuration and verified SDK.
+> - Removed dependencies and justification.
+> - Revised Unread filter behavior.
+> - Any compatibility limitations.
+> - Actual verification results.
+>
+> Append this prompt verbatim to the AI usage log.
+>
+> ## 7. Verification
+>
+> Perform necessary targeted checks:
+>
+> - FVM project SDK resolution.
+> - `fvm flutter --version`
+> - `fvm dart --version`
+> - `fvm flutter pub get`
+> - `fvm flutter analyze`
+> - `fvm flutter test` for the existing scaffold baseline.
+> - Local Git branch and workspace status.
+>
+> Avoid redundant dependency resolution if already completed successfully.
+>
+> Do not run code generation before annotated source files exist.
+>
+> Do not run APK/AAB builds in this phase.
+>
+> Distinguish scaffold verification from actual Notice 101 feature verification.
+>
+> ## 8. Restrictions
+>
+> - Configuration and dependency setup only.
+> - No feature implementation.
+> - No UI, domain, data, storage, or ViewModel implementation.
+> - No mock dataset creation.
+> - No unnecessary platform modifications.
+> - No global environment changes.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 05.
+>
+> ## 9. Acceptance Criteria
+>
+> - Existing project preserved.
+> - Flutter 3.50.2 pinned and verified through FVM.
+> - Required compatible dependencies resolved successfully.
+> - Unnecessary dependencies removed with justification.
+> - pubspec.yaml and pubspec.lock consistent.
+> - Appropriate lint and ignore configuration.
+> - Git branch renamed to main.
+> - Scaffold analysis and baseline tests pass.
+> - Revised Unread behavior documented.
+> - AI usage log updated.
+> - No unauthorized implementation.
+>
+> Return the concise Master Prompt phase completion report, including a compact resolved dependency version table.
+>
+> Report actual results, blockers, and limitations.
+>
+> Stop and wait for Phase 05 authorization.
+
+- **Outcome:** `.fvmrc` created via `fvm use 3.50.2` (FVM 4.3.1); `.gitignore` already
+  covered `.fvm/`; `fvm flutter/dart` verified working via cmd.exe (earlier silence was
+  a shell-redirect quirk, resolved). All mandated deps resolved (see report table);
+  `material_ui` removal attempted then REVERTED after analyzer proved it required —
+  Flutter 3.50.2 deprecates `flutter/material.dart` in its favor. Scaffold imports
+  restored; description updated; integration_test added; branch renamed to `main`;
+  `flutter analyze` 0 issues; scaffold `flutter test` passes. Docs updated for revised
+  Unread-filter behavior.
+- **Human review:** pending owner confirmation.
+
+## Entry 007 — Phase 05 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 05 — Core Foundation & Design System
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Replace counter scaffold with app foundation (bootstrap, router,
+  localization, themes), implement centralized design system + responsive foundation +
+  justified global widgets, foundation tests, docs.
+- **Prompt (verbatim):**
+
+> # Phase 05 — Core Foundation & Design System
+>
+> Execute Phase 05 only under the acknowledged Master Development Instructions and approved architecture documentation.
+>
+> Phase 04 is accepted.
+>
+> ## 1. Engineering Rules
+>
+> Maintain Feature-First Clean Architecture, SOLID, DRY, KISS, YAGNI, SoC, SSOT, explicit DI, immutability, loose coupling, and high cohesion.
+>
+> Follow the approved file tree. Create only files with immediate responsibilities.
+>
+> Prefer stateless declarative widgets. Stateful widgets require legitimate lifecycle justification.
+>
+> No unnecessary abstractions, manual Singletons, duplicated components, empty directories, or speculative utilities.
+>
+> Use actual APIs supported by the pinned Flutter 3.50.2 SDK and resolved dependencies. Verify the reported material_ui migration against installed SDK/package declarations; do not generalize unverified deprecation claims.
+>
+> ## 2. Application Foundation
+>
+> Replace the default counter application with the approved application foundation:
+>
+> - Minimal main.dart entry point.
+> - Application bootstrap.
+> - Root application widget.
+> - Riverpod ProviderScope.
+> - GoRouter configuration with one primary route.
+> - Centralized application configuration.
+> - EasyLocalization initialization.
+> - Light/dark theme integration.
+>
+> Respect composition-root dependency boundaries.
+>
+> Do not implement the Notices feature prematurely. Use only a minimal temporary bootstrap surface where necessary for executable verification, clearly scheduled for replacement in Phase 10.
+>
+> No additional routes or screens.
+>
+> ## 3. Global Design System
+>
+> Implement the approved design system using centralized, typed tokens.
+>
+> Official suggested palette:
+>
+> - Primary: #0891B2
+> - Accent surface: #E6F6FA
+> - Foreground: #0F2530
+> - Error: #E5484D
+>
+> Implement:
+>
+> - Semantic light/dark ColorScheme.
+> - Centralized TextTheme.
+> - Spacing tokens.
+> - Border-radius tokens.
+> - Icon-size tokens.
+> - Layout constraints.
+> - Border and elevation tokens where needed.
+> - Skeleton and disabled-state colors.
+> - Component themes.
+> - ThemeExtension only where justified.
+>
+> Support readable English/Bangla typography, accessible contrast, text scaling, and consistent component styling.
+>
+> Do not scatter hard-coded colors, spacing, or typography across widgets.
+>
+> Do not introduce unnecessary gradients, shadows, animations, fonts, or decorative elements absent from the approved design direction.
+>
+> ## 4. Responsive Foundation
+>
+> Implement the approved responsive layout strategy:
+>
+> - Compact phone layouts.
+> - Larger phones and tablets.
+> - Portrait and landscape.
+> - SafeArea handling.
+> - Consistent adaptive horizontal padding.
+> - Appropriate maximum content width.
+> - Natural content wrapping.
+> - Text-scale resilience.
+>
+> Prefer Flutter layout constraints over unnecessary screen-size calculations or third-party responsive packages.
+>
+> Centralize breakpoints and layout values.
+>
+> ## 5. Global Reusable Components
+>
+> Implement only justified components from the approved architecture, such as:
+>
+> - ResponsiveContainer
+> - AppButton
+> - AppFilterChip
+> - AppBadge
+> - AppEmptyState
+> - AppErrorState
+> - AppSkeleton
+> - AppSnackbar
+>
+> Each component must have one canonical implementation, a focused responsibility, theme-driven styling, accessibility support, and a minimal reusable API.
+>
+> Do not create wrappers that merely duplicate Flutter's existing capabilities.
+>
+> Keep NoticeCard, NoticeList, NoticeFilterBar, NoticeCategoryIcon, NoticeExpandedContent, and other notice-specific components for their authorized feature phases.
+>
+> Global components must not import feature implementations.
+>
+> ## 6. Core Contracts & Utilities
+>
+> Implement only approved foundation-level contracts and utilities needed by subsequent phases.
+>
+> Preserve pure Dart domain boundaries.
+>
+> Avoid Flutter-dependent failures in domain contracts.
+>
+> Do not implement feature-specific repositories, data sources, persistence, mock API behavior, or business logic.
+>
+> Use existing SDK capabilities wherever sufficient.
+>
+> If DateFormat or another transitive package is imported directly, declare the appropriate compatible direct dependency and document the reason. No unrelated dependency changes.
+>
+> ## 7. Localization Foundation
+>
+> Configure EasyLocalization for English and Bangla.
+>
+> Create valid translation assets containing only currently required foundation strings.
+>
+> Ensure:
+>
+> - Synchronized translation keys.
+> - Valid asset declarations.
+> - No hard-coded user-facing text.
+> - Correct locale initialization and fallback.
+> - Locale-aware application configuration.
+>
+> Full feature translations and locale/theme demonstration controls remain scheduled for Phase 11.
+>
+> ## 8. Targeted Testing
+>
+> Replace the obsolete counter smoke test with meaningful foundation tests.
+>
+> Verify:
+>
+> - Application bootstrap and root rendering.
+> - Single-route configuration.
+> - Light/dark theme configuration.
+> - Localization initialization.
+> - Responsive layout behavior.
+> - Implemented reusable component behavior.
+> - Accessibility and text scaling where applicable.
+>
+> Use deterministic tests and appropriate test isolation.
+>
+> Do not create placeholder tests or coverage-padding tests.
+>
+> ## 9. Documentation
+>
+> Update relevant existing documents:
+>
+> - docs/ARCHITECTURE.md
+> - docs/DESIGN_SYSTEM.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/REQUIREMENTS.md
+> - docs/AI_USAGE_LOG.md
+>
+> Record actual implemented files, component ownership, design tokens, verified SDK API decisions, temporary bootstrap limitations, and verification results.
+>
+> Append this prompt verbatim to the AI usage log.
+>
+> Do not mark unimplemented feature requirements as completed.
+>
+> ## 10. Verification
+>
+> Use Windows-native FVM commands.
+>
+> Run only necessary checks:
+>
+> - Dependency resolution if manifest changes.
+> - Formatting of affected Dart files.
+> - Code generation only if required by implemented annotated sources.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+>
+> Report actual test counts and analyzer results.
+>
+> Avoid redundant environment checks, dependency resolution, and builds.
+>
+> ## 11. Restrictions
+>
+> - Core foundation and design system only.
+> - No notice dataset or Mock API implementation.
+> - No feature domain, repository, persistence, or ViewModel implementation.
+> - No final Notices UI implementation.
+> - No optional features.
+> - No unnecessary platform configuration changes.
+> - No SDK upgrades or downgrades.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 06.
+>
+> ## 12. Acceptance Criteria
+>
+> - Default counter application removed.
+> - Executable application foundation established.
+> - Riverpod, GoRouter, and localization foundation configured.
+> - Centralized light/dark design system implemented.
+> - Responsive foundation implemented.
+> - Justified reusable components implemented without duplication.
+> - Architecture boundaries preserved.
+> - No unnecessary dependencies or placeholder architecture.
+> - Foundation tests pass.
+> - Zero analyzer issues.
+> - Documentation and AI usage log updated.
+> - No unauthorized feature implementation.
+>
+> Return the concise Master Prompt phase completion report.
+>
+> Include actual implemented file structure, reusable component inventory, test results, and remaining limitations.
+>
+> Stop and wait for Phase 06 authorization.
+
+- **Outcome:** Counter app replaced with real foundation: main→bootstrap→ProviderScope→
+  EasyLocalization→Notice101App(MaterialApp.router)→GoRouter '/'→BootstrapView
+  (temporary, Phase 10). Design system: AppConfig/AppSpace/AppRadii/AppIconSizes/
+  AppLayout tokens; AppColors official palette + semantic light/dark; AppThemeExtension;
+  AppTheme.light/dark; AppTextTheme. Core contracts: sealed Failure hierarchy + Result
+  type (pure Dart). Widgets: ResponsiveContainer, AppButton, AppFilterChip, AppBadge,
+  AppEmptyState, AppErrorState, AppSkeleton (stateful — animation lifecycle),
+  AppSnackbar. Translations en/bn synchronized; assets declared. material_ui verified
+  as the relocated Material library. Added flutter_localizations(sdk)+cupertino_ui
+  1.1.8 for bn delegates. Fixed 3 test issues (locale delegates, ConstrainedBox
+  predicate, rootBundle hang → File reads). analyze 0 issues; 13 tests pass.
+- **Human review:** pending owner confirmation.
+
+## Entry 008 — Phase 06 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 06 — Domain Layer (implementation + unit tests)
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Pure Dart domain layer: entities, repository contract, use cases,
+  failure contracts, domain unit tests.
+- **Prompt (verbatim):**
+
+> # Phase 06 — Domain Layer
+>
+> Execute Phase 06 only under the acknowledged Master Development Instructions and approved architecture documentation.
+>
+> Phase 05 is accepted.
+>
+> ## 1. Engineering Constraints
+>
+> Implement a pure Dart domain layer under:
+>
+> `lib/features/notices/domain/`
+>
+> Follow the approved architecture and file tree.
+>
+> Apply SOLID, DRY, KISS, YAGNI, SoC, SSOT, explicit DI, immutability, loose coupling, and high cohesion.
+>
+> Domain must not depend on:
+>
+> - Flutter or Material UI
+> - Riverpod or generated providers
+> - Dio
+> - SharedPreferences
+> - EasyLocalization
+> - Data-layer DTOs, mappers, or implementations
+> - Presentation-layer state or widgets
+>
+> Reuse the existing pure Dart Failure and Result contracts. Do not duplicate them.
+>
+> ## 2. Domain Entities & Value Types
+>
+> Implement the approved immutable Notice entity and necessary domain value types.
+>
+> Represent:
+>
+> - Stable unique notice ID.
+> - Notice category.
+> - English and Bangla titles.
+> - English and Bangla bodies.
+> - Published time using the approved domain representation.
+> - Read/unread state.
+>
+> Use strongly typed categories and immutable update semantics.
+>
+> Preserve bilingual content independently of the active UI locale.
+>
+> Implement appropriate equality and hashCode behavior.
+>
+> Keep JSON serialization, API field names, timestamp parsing, and persistence details outside domain entities.
+>
+> Do not introduce speculative fields or implement optional attachment functionality prematurely.
+>
+> ## 3. Repository Contract
+>
+> Implement the abstract NoticeRepository contract according to the approved architecture.
+>
+> Support mandatory operations:
+>
+> - Fetch notices.
+> - Fetch unread notices where required by the approved contract.
+> - Mark an individual notice as read.
+> - Mark all notices as read.
+>
+> Use typed domain inputs and outputs with the existing Result and Failure abstractions.
+>
+> Keep transport, serialization, HTTP endpoints, mock delays, connectivity, and storage implementation details hidden from the domain.
+>
+> Ensure the contract supports authoritative read-state updates and bulk operation results without exposing DTOs.
+>
+> Do not implement the concrete repository.
+>
+> ## 4. Use Cases & Business Rules
+>
+> Implement only justified use cases from the approved architecture.
+>
+> Cover:
+>
+> - Fetching notices.
+> - Marking an individual notice as read.
+> - Marking all notices as read.
+> - Relevant domain validation and invariants.
+>
+> Use constructor injection.
+>
+> Avoid generic base use-case abstractions, unnecessary interfaces, or pass-through wrappers without practical architectural value.
+>
+> Define responsibilities for:
+>
+> - Valid notice identifiers.
+> - Supported categories.
+> - Immutable read-state transitions.
+> - Idempotent read semantics.
+> - Typed operation failures.
+>
+> Do not duplicate business rules across entities, repositories, and use cases.
+>
+> Keep filtering presentation-specific, expanded-card visibility, optimistic updates, rollback snapshots, pending operations, and Retry orchestration outside the domain layer.
+>
+> ## 5. Failure Contracts
+>
+> Review existing core Failure and Result implementations.
+>
+> Add or refine domain-relevant failure types only where required by approved contracts.
+>
+> Ensure failures remain framework-independent and do not contain localized UI strings or transport-specific objects.
+>
+> Do not introduce a second error-handling system.
+>
+> ## 6. Domain Tests
+>
+> Create focused unit tests mirroring the implemented domain structure.
+>
+> Verify:
+>
+> - Entity construction and immutability.
+> - Equality and hashCode.
+> - Read-state transitions.
+> - Identifier and category invariants where applicable.
+> - Repository contract usage through test doubles.
+> - Use-case success and typed failure propagation.
+> - Relevant edge cases and business rules.
+>
+> Use deterministic tests and existing mocktail dependency only where justified.
+>
+> No network, storage, widget, or integration tests in this phase.
+>
+> Do not create tests solely to inflate coverage.
+>
+> ## 7. Documentation
+>
+> Update relevant sections of:
+>
+> - `docs/ARCHITECTURE.md`
+> - `docs/REQUIREMENTS.md`
+> - `docs/TECHNICAL_DECISIONS.md`
+> - `docs/AI_USAGE_LOG.md`
+>
+> Record actual domain files, contracts, business rules, dependency boundaries, justified deviations, and verification results.
+>
+> Append this prompt verbatim to the AI usage log.
+>
+> Do not mark end-to-end feature requirements complete based solely on domain implementation.
+>
+> ## 8. Verification
+>
+> Use Windows-native FVM commands.
+>
+> Perform:
+>
+> - Formatting of affected Dart files.
+> - Domain dependency/import-boundary review.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+>
+> Report domain test count and cumulative test count separately.
+>
+> No dependency installation or code generation unless explicitly justified and authorized.
+>
+> ## 9. Restrictions
+>
+> - Domain implementation and domain unit tests only.
+> - No DTOs, JSON assets, mappers, or concrete repositories.
+> - No Dio adapter or Mock API implementation.
+> - No persistence implementation.
+> - No Riverpod providers or ViewModels.
+> - No UI changes.
+> - No optional feature implementation.
+> - No unnecessary dependencies.
+> - No APK/AAB builds.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 07.
+>
+> ## 10. Acceptance Criteria
+>
+> - Pure Dart domain layer implemented.
+> - Immutable entities and necessary value types established.
+> - Repository contracts and justified use cases implemented.
+> - Existing Failure/Result abstractions reused.
+> - No forbidden domain dependencies.
+> - No duplicated business logic or unnecessary abstractions.
+> - Domain tests and existing regression tests pass.
+> - Zero analyzer issues.
+> - Architecture documentation and AI usage log updated.
+> - No unauthorized implementation.
+>
+> Return the concise Master Prompt phase completion report.
+>
+> Include the actual domain file tree, entity and repository contract summary, implemented use cases, dependency-boundary verification, test results, and remaining limitations.
+>
+> Stop and wait for Phase 07 authorization.
+
+- **Outcome:** Domain layer implemented under features/notices/domain: immutable
+  Notice entity (manual, const ctor, ==/hashCode, copyWith(isRead)), NoticeCategory
+  enum, NoticeRepository contract (fetchNotices{unreadOnly}, markNoticeRead
+  idempotent, markAllNoticesRead → Result<T>), 3 use cases with constructor injection,
+  ValidationFailure added. 12 domain tests via hand-written FakeNoticeRepository
+  (mocktail unnecessary). analyze clean; cumulative 25 tests pass.
+- **Human review:** pending owner confirmation.
+
+---
+
+*End of log — entries appended chronologically as phases are authorized.*
