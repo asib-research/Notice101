@@ -51,6 +51,27 @@ official requirements. Items marked PENDING await Phase 03 architecture planning
   mirrors the `?filter=unread` endpoint; use cases are thin constructor-injected
   wrappers (justified: single rule location, no generic base class).
 
+- Phase 07 decisions: dataset authored as `{"notices":[...]}` matching the brief's
+  embedded schema; 7 new notices n_006–n_012 → 5 unread/7 read; n_003 title_bn
+  reconstructed as "পরীক্ষার টিয়ার" — UNCERTAIN (extraction too degraded), flagged
+  for human review in MOCK_API.md §5. `read-all` `updated` count = notices that
+  transitioned unread→read (0 on repeat). Adapter connectivity is an injectable
+  `bool Function()` probe — simulates offline only, does not prove reachability.
+  Repository resolves markNoticeRead entity via `adapter.noticeById` (no extra
+  GET, no duplicate cache). `initialReadIds` ctor param is the Phase 08
+  persistence seam. Read flags are in-memory only until Phase 08.
+
+- Phase 08 decisions: persistence lives INSIDE MockHttpAdapter (not repository)
+  so the candidate read-id set is persisted BEFORE in-memory publish — storage
+  failure returns HTTP 500 `storage_failure` → `StorageFailure`, memory
+  unchanged. Mutations serialized via adapter `_mutationQueue` (read-modify-
+  write can't lose updates). Storage schema `{"read_ids":[sorted ids]}` under
+  `notice_101.read_ids.v1`. Corrupt payloads → ParseFailure (NOT self-healing —
+  supersedes earlier LOCAL_STORAGE draft). `loadNoticeBootstrap` in
+  `data/notice_runtime.dart` is the Phase 09 composition seam (dataset validate
+  → store read → obsolete-id reconcile → initialReadIds). Cancellation after
+  durable commit is NOT rolled back (documented; no crash-atomicity claimed).
+
 ## Still pending
 
 - Attachment field (`attachment_url`) — only if BF03 approved in Phase 12.
@@ -61,3 +82,28 @@ official requirements. Items marked PENDING await Phase 03 architecture planning
 - `material_ui` investigated and RETAINED — required by Flutter 3.50.2 (see correction above).
 - Windows-native commands used throughout.
 - Git branch renamed `master` → `main` (unborn HEAD, no commits).
+- Phase 09 decisions: `NoticesUiState` is a hand-written immutable value type
+  (same convention as the domain entity — avoids freezed codegen for a
+  presentation model already fully covered by `copyWith`); filter and
+  expanded ids live INSIDE the state rather than separate providers (SSOT —
+  one rebuild surface, no split-state sync). Save mutations are serialized
+  through a single `_opQueue` future chain in the notifier — this SUBSUMES
+  the earlier sketched per-id `lastOpSeq` guards (snapshots can't overlap,
+  so targeted rollback is trivially safe) and mirrors the adapter's own
+  `_mutationQueue`; chosen over finer-grained concurrency because at 12
+  notices ordering costs nothing and correctness is easier to reason about.
+  `pendingOps` is a `Set<String>` of `read:<id>`/`bulk` keys — sufficient
+  because each key maps to exactly one in-flight-or-queued op. Save failures
+  surface as `SaveFailureInfo` (typed retry context), never raw errors;
+  `consumeSaveFailure()` is the explicit one-time-effect acknowledgement for
+  Phase 10/11 snackbar wiring. `retryLoad` invalidates
+  `noticeRepositoryProvider` when the infrastructure chain itself failed
+  (`_repo == null`), rebuilding hydration→adapter→repo; otherwise it refetches.
+  `_fetchInFlight` dedupes overlapping GETs (refresh during initial load is a
+  no-op); `_fetchEpoch` is kept as a cheap defensive guard. Connectivity is a
+  `StreamProvider<List<ConnectivityResult>>` (connectivity_plus 7.x API);
+  the adapter probes `.value` (defaults online pre-event) — documented as
+  offline-simulation signal only, NOT internet reachability. Debug controls
+  are exposed via `debugFlagsProvider` returning the SAME `MockDebugControls`
+  instance injected into the adapter (identity-tested); release UI gating
+  deferred to Phase 10/11.

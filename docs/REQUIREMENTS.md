@@ -108,21 +108,21 @@ AI_USAGE_LOG.md · screenshots of every state on one phone · 30s recording.
 | Req | Source | Priority | Planned implementation | Verification | Status |
 |-----|--------|----------|------------------------|--------------|--------|
 | FR01 | Brief p.3 | Must | features/notices/data: Dio + mock adapter/interceptor, repository | Unit + widget tests | Pending |
-| FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Pending |
-| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Pending |
-| FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Pending |
-| FR05 | Brief p.2 | Must | Optimistic notifier update before save | Unit tests | Pending |
-| FR06 | Brief p.3 | Must | Bulk optimistic update | Unit tests | Pending |
-| FR07 | Brief p.2–3 | Must | Snapshot/rollback per affected IDs | Unit tests | Pending |
-| FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Pending |
-| FR09 | Brief p.3 | Must | Pending-op set, guards in notifier | Unit tests | Pending |
-| FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Pending |
+| FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Done state layer (Phase 09); UI pending Phase 10 |
+| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Done state layer (Phase 09); UI pending Phase 10 |
+| FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Done state layer (Phase 09); UI pending Phase 10 |
+| FR05 | Brief p.2 | Must | Optimistic notifier update before save | Unit tests | Done (Phase 09) |
+| FR06 | Brief p.3 | Must | Bulk optimistic update | Unit tests | Done (Phase 09) |
+| FR07 | Brief p.2–3 | Must | Snapshot/rollback per affected IDs | Unit tests | Done (Phase 09) |
+| FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Pending (Phase 10/11) |
+| FR09 | Brief p.3 | Must | Pending-op set, guards in notifier | Unit tests | Done (Phase 09) |
+| FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Done (Phase 08; device restart pending Phase 13) |
 | FR11 | Brief p.2 | Must | Skeleton list during initial load (~5s) | Widget + integration | Pending |
 | FR12 | Brief p.2 | Must | AppEmptyState | Widget tests | Pending |
 | FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Pending |
 | FR14 | Brief p.2 | Must | Unread-filter empty variant | Widget tests | Pending |
-| FR15 | Brief p.3 | Must | DebugFlags (failNextLoad/failNextSave/empty) | Unit tests | Pending |
-| FR16 | Brief p.3 | Must | assets/data/notices.json (12 records) | Data validation test | Pending |
+| FR15 | Brief p.3 | Must | DebugFlags (failNextLoad/failNextSave/empty) | Unit tests | Controls wired via debugFlagsProvider (Phase 09); debug UI toggle pending |
+| FR16 | Brief p.3 | Must | assets/data/notices.json (12 records) | Data validation test | Done (Phase 07) |
 | FR17 | Brief p.3 | Must | easy_localization en/bn assets | Widget tests | Pending |
 | FR18 | Brief p.3 | Must | ThemeData light/dark token sets | Widget tests | Pending |
 | FR19 | Brief p.3 | Must | Architecture per MP §5–6 | Analyze + review | Pending |
@@ -130,3 +130,16 @@ AI_USAGE_LOG.md · screenshots of every state on one phone · 30s recording.
 
 Official requirements are preserved verbatim above; §6 ACs and the "Planned implementation"
 column are internal engineering targets, not assessment text.
+
+Phase 07 progress note (data layer only — end-to-end status unchanged): FR01's
+mock-API + repository path is implemented and unit-tested but not yet wired to UI;
+FR15's deterministic failure controls exist as `MockDebugControls` (UI toggle pending);
+FR19's data-layer slice is in place. FR10 implemented in Phase 08 (simulated
+restart verified; actual device process-restart verification pending Phase 13).
+
+Phase 09 progress note (state management only — end-to-end status unchanged):
+FR02/FR03/FR04/FR05/FR06/FR07/FR09 state layers are implemented and unit-tested
+through `noticesProvider` (filtering, derived unread count, expansion,
+optimistic individual + bulk saves, targeted rollback, pending-op guards,
+refresh merge, retry context). UI rendering, snackbar (FR08), skeleton (FR11),
+empty/error/caught-up views (FR12–FR14) remain Pending for Phase 10+.

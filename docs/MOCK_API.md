@@ -1,7 +1,7 @@
 # Notice 101 — Mock API & Dataset
 
-Local-only fake API. No server, no keys, no real data. Implementation planned for
-Phase 07; this document fixes the contract and behavior.
+Local-only fake API. No server, no keys, no real data. **Implemented in Phase 07**
+(`lib/features/notices/data/`); this document is the contract of record.
 
 ## 1. Transport Design
 
@@ -38,7 +38,14 @@ Unknown paths/methods → `404` DioException-shaped error → `ServerFailure`.
   - `emptyResponse` → next GET returns `{server_time, notices:[]}` until toggled off
     (equivalent to "comment out the mock response" per brief).
 - Offline: connectivity_plus stream consulted by adapter/repository; offline →
-  `DioExceptionType.connectionError` → `NetworkFailure`; recovers on reconnect + Retry.
+  `DioExceptionType.connectionError` → `NetworkFailure`; recovers on reconnect +
+  Retry. Implementation: the adapter takes an injectable
+  `bool Function() isOnline` probe, wired in Phase 09 to `connectivityProvider`
+  (`StreamProvider<List<ConnectivityResult>>`, connectivity_plus 7.x — reads the
+  latest value, defaults online before the first event; stream errors degrade
+  to online). It simulates the offline signal only; it does NOT prove real
+  internet reachability. Connectivity changes never auto-retry failed
+  mutations — recovery requires an explicit user Retry/refresh.
 - Ordering: connectivity check → one-shot failure check → delay → response.
   (Offline takes precedence so the "turn off internet" demo is reliable.)
 
@@ -49,7 +56,7 @@ Unknown paths/methods → `404` DioException-shaped error → `ServerFailure`.
 | Offline / connection error | `NetworkFailure` (retryable) |
 | HTTP 4xx/5xx from mock | `ServerFailure` (retryable) |
 | Malformed JSON/DTO parse | `ParseFailure` (non-retryable) |
-| Unknown notice id on POST | `NotFoundFailure`→ mapped `ServerFailure` |
+| Unknown notice id on POST | HTTP 404 → `ServerFailure` (statusCode 404) |
 | Persistence write failure | `StorageFailure` (see LOCAL_STORAGE.md) |
 | Anything else | `UnknownFailure` |
 
@@ -69,10 +76,32 @@ TECHNICAL_DECISIONS.md at implementation):
 | n_004 | general | App update available | true |
 | n_005 | classes | Live class recording available | true |
 
-Seven additional records (n_006–n_012) to be authored in Phase 07 across
-classes/exams/general with deterministic mixed read flags (target ~4 unread total
-including n_001/n_003 so badge + caught-up flows are demonstrable). Optional
-`attachment_url` field reserved for BF03 — only added if bonus approved.
+Seven additional records (n_006–n_012) authored in Phase 07 across
+classes/exams/general — 5 unread total (n_001, n_003, n_006, n_008, n_010),
+7 read. Optional `attachment_url` field reserved for BF03 — not added.
+
+Implemented dataset (`assets/data/notices.json`, schema `{"notices": [...]}`):
+
+| id | category | title_en | is_read |
+|----|----------|----------|---------|
+| n_001 | classes | Class rescheduled | false |
+| n_002 | general | Holiday notice | true |
+| n_003 | exams | Exam reminder | false |
+| n_004 | general | App update available | true |
+| n_005 | classes | Live class recording available | true |
+| n_006 | exams | Chemistry practical exam schedule | false |
+| n_007 | classes | Assignment submission deadline | true |
+| n_008 | general | Library closed for maintenance | false |
+| n_009 | exams | Result publication date | true |
+| n_010 | classes | New live class timetable | false |
+| n_011 | general | Sports day next week | true |
+| n_012 | exams | Study room opens for finals | true |
+
+**Source-derived Bangla corrections (Phase 08, owner-supplied authoritative
+extraction):** all five supplied records' title_bn/body_bn replaced with
+verified source values — n_001 "ক্লাসের সময় পরিবর্তন", n_002 "ছুটির বিজ্ঞপ্তি",
+n_003 "পরীক্ষার অনুস্মারক" / "…প্রস্তুত থাকুন।", n_004/n_005 confirmed. Only
+PDF spacing artifacts were normalized; no wording guesses remain.
 
 Fields per record: `id, category, title_en, title_bn, body_en, body_bn,
 published_at, is_read` (+ optional `attachment_url`).

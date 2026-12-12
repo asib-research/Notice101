@@ -2515,4 +2515,905 @@ Legend: **Phase** = controlled development phase the prompt authorized.
 
 ---
 
+## Entry 009 — Phase 07 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 07 — Data Layer & Mock API (implementation + unit tests)
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Mock dataset, Freezed DTOs, Dio mock adapter, repository impl,
+  data-layer unit tests.
+- **Prompt (verbatim):**
+
+> # Phase 07 — Data Layer & Mock API
+>
+> Execute Phase 07 only under the acknowledged Master Development Instructions and approved architecture documentation.
+>
+> Phase 06 is accepted. Preserve existing domain contracts and foundation.
+>
+> ## 1. Engineering Rules
+>
+> Implement the data layer under `lib/features/notices/data/`.
+>
+> Maintain Feature-First Clean Architecture, SOLID, DRY, KISS, YAGNI, SoC, SSOT, explicit DI, immutability, loose coupling, and high cohesion.
+>
+> Data implements domain contracts. Domain must never import data.
+>
+> Follow the approved file tree. Create only necessary files and abstractions.
+>
+> Use installed package APIs and compatible Freezed/JSON serialization conventions.
+>
+> ## 2. Mock Dataset
+>
+> Create `assets/data/notices.json` containing exactly 12 fictional bilingual notices.
+>
+> - Preserve the five original assessment records n_001–n_005.
+> - Add seven consistent fictional records with stable unique IDs.
+> - Use supported categories: classes, exams, general.
+> - Include meaningful English/Bangla titles and bodies.
+> - Preserve original supplied read flags.
+> - Ensure a useful deterministic read/unread distribution.
+> - Preserve valid HH:mm:ss timestamps and approved asset ordering.
+> - Correct only confirmed Bangla extraction artifacts and document corrections.
+> - Flag uncertain source text for human review instead of guessing.
+>
+> Follow the original assessment JSON schema.
+>
+> Register the asset in pubspec.yaml.
+>
+> No real student data, random content generation at runtime, or optional attachment implementation.
+>
+> ## 3. Freezed DTOs & Serialization
+>
+> Implement necessary immutable Freezed DTOs and generated JSON serialization for:
+>
+> - Notice records.
+> - Notice collection response.
+> - Individual read response.
+> - Bulk read response.
+>
+> Preserve exact API field names and response contracts.
+>
+> Validate required fields, unique identifiers, supported categories, bilingual content, timestamps, and response consistency.
+>
+> Use strict HH:mm:ss validation.
+>
+> Map malformed data to existing typed failures.
+>
+> Avoid redundant DTOs, generic response wrappers, or duplicated serialization logic.
+>
+> ## 4. Data Mappers
+>
+> Implement canonical DTO-to-domain mapping.
+>
+> Ensure:
+>
+> - Complete field mapping.
+> - Correct category conversion.
+> - Valid domain entities.
+> - Preserved bilingual content.
+> - Preserved publishedAt representation.
+> - Correct read-state mapping.
+> - Typed handling of malformed data.
+>
+> Do not leak DTOs or JSON structures into the domain or presentation layers.
+>
+> ## 5. Dio Mock API
+>
+> Implement the approved local Dio HttpClientAdapter architecture.
+>
+> Support:
+>
+> - GET /notices
+> - GET /notices?filter=unread
+> - POST /notices/{id}/read
+> - POST /notices/read-all
+>
+> Follow exact response contracts documented in MOCK_API.md.
+>
+> Implement:
+>
+> - Local JSON asset loading.
+> - Five-second GET delay.
+> - 500-millisecond POST delay.
+> - Authoritative in-memory read flags.
+> - Updated read flags in subsequent GET responses.
+> - Idempotent individual reads.
+> - Accurate bulk updated count.
+> - Invalid ID and unsupported endpoint handling.
+> - Deterministic response ordering.
+> - Appropriate Dio cancellation and timeout handling.
+>
+> Never mutate the bundled JSON asset.
+>
+> No actual network requests or real backend.
+>
+> ## 6. Failure Simulation & Connectivity
+>
+> Implement injectable deterministic mock controls:
+>
+> - Fail next load once.
+> - Fail next save once.
+> - Return empty dataset.
+> - Connectivity-aware offline failure.
+>
+> One-shot failures must reset after consumption.
+>
+> Failed operations must not mutate authoritative read flags.
+>
+> Support recovery after connectivity restoration and Retry.
+>
+> Do not assume connectivity_plus proves internet reachability; document its role as the local mock's offline simulation signal.
+>
+> Keep controls independent of UI. Debug demonstration UI is deferred.
+>
+> Use injectable timing and connectivity abstractions only where needed for deterministic testing.
+>
+> ## 7. Concrete Repository
+>
+> Implement NoticeRepository according to the existing domain contract.
+>
+> Responsibilities:
+>
+> - Fetch through the mock data source.
+> - Deserialize and map responses.
+> - Return typed Result values.
+> - Translate transport, asset, serialization, validation, and unexpected errors into existing Failure types.
+> - Preserve individual and bulk operation semantics.
+>
+> The individual POST response contains id/is_read, while the domain contract returns Notice. Resolve this using the existing authoritative data without an unnecessary five-second GET request or duplicate mutable cache.
+>
+> Do not silently change the domain contract.
+>
+> Keep optimistic UI updates, expansion, filtering visibility, rollback, and Retry orchestration outside the repository.
+>
+> ## 8. Persistence Integration Boundary
+>
+> Prepare only the minimal integration boundary required by the approved Phase 08 persistence architecture.
+>
+> Do not implement SharedPreferences storage yet.
+>
+> Ensure future hydration and durable save integration can be introduced without redesigning the mock adapter or repository.
+>
+> Explicitly document that Phase 07 read flags are in-memory only and do not yet survive restart.
+>
+> Do not claim FR10 completion.
+>
+> ## 9. Code Generation & Tests
+>
+> Run required Freezed and JSON serialization code generation.
+>
+> Create meaningful data-layer unit tests covering:
+>
+> - Exactly 12 valid unique bilingual notices.
+> - Preservation of supplied records.
+> - DTO serialization/deserialization.
+> - DTO-to-domain mapping.
+> - Invalid category, identifier, timestamp, and malformed JSON handling.
+> - All four endpoint contracts.
+> - GET and POST delay configuration.
+> - Unread filtering.
+> - Individual read and idempotency.
+> - Bulk read and updated count.
+> - Subsequent GET consistency.
+> - One-shot failure consumption and recovery.
+> - Empty-response mode.
+> - Offline failure and reconnection.
+> - Failed-save state preservation.
+> - Repository success and typed failure mapping.
+>
+> Use deterministic injected timing rather than repeatedly waiting five real seconds in unit tests.
+>
+> Actual five-second device behavior remains scheduled for integration verification.
+>
+> Do not create meaningless coverage-padding tests.
+>
+> ## 10. Documentation
+>
+> Update relevant sections of:
+>
+> - docs/ARCHITECTURE.md
+> - docs/MOCK_API.md
+> - docs/REQUIREMENTS.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/AI_USAGE_LOG.md
+>
+> Record actual files, DTO contracts, endpoint behavior, dataset additions, confirmed source-text corrections, error mapping, persistence boundary, and verification results.
+>
+> Append this prompt verbatim to the AI usage log.
+>
+> Update traceability honestly, distinguishing data-layer completion from end-to-end feature completion.
+>
+> ## 11. Verification
+>
+> Use Windows-native FVM commands.
+>
+> Run:
+>
+> - Dependency resolution only if required by manifest changes.
+> - `fvm dart run build_runner build`
+> - Formatting of affected Dart files.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+>
+> Review generated files and data/domain import boundaries.
+>
+> Report data-layer test count and cumulative test count separately.
+>
+> Avoid redundant builds, tests, and dependency resolution.
+>
+> ## 12. Restrictions
+>
+> - Data layer and mock API only.
+> - No SharedPreferences implementation.
+> - No Riverpod ViewModels or presentation state.
+> - No final Notices UI.
+> - No optimistic UI orchestration.
+> - No optional features.
+> - No unnecessary dependency changes.
+> - No real network requests.
+> - No APK/AAB builds.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 08.
+>
+> ## 13. Acceptance Criteria
+>
+> - Exactly 12 valid bilingual notices.
+> - Original supplied records preserved.
+> - Freezed DTOs and generated serialization working.
+> - Canonical data mapping implemented.
+> - All four mock endpoints functional.
+> - Approved delays and deterministic failure controls implemented.
+> - Correct in-memory read-state behavior.
+> - Concrete repository satisfies domain contracts.
+> - Typed error handling and architecture boundaries preserved.
+> - Persistence integration boundary established.
+> - All tests pass and zero analyzer issues.
+> - Documentation and AI usage log updated.
+> - No unauthorized implementation.
+>
+> Return the concise Master Prompt phase completion report, including actual data-layer file tree, endpoint verification, dataset validation, generated files, test results, and remaining limitations.
+>
+> Stop and wait for Phase 08 authorization.
+
+- **Outcome:** Data layer complete. 12-notice bilingual dataset (5 preserved +
+  7 authored, 5 unread); freezed DTOs + generated serialization; MockHttpAdapter
+  with all 4 endpoints, injected delays, one-shot failure flags, empty mode,
+  connectivity probe; NoticesApiDataSource; NoticeMapper with strict validation;
+  NoticeRepositoryImpl with typed failure mapping. 45 new data tests; cumulative
+  70 tests pass; analyze clean. Read flags in-memory only (Phase 08 boundary via
+  initialReadIds). n_003 title_bn flagged uncertain for human review.
+- **Human review:** pending owner confirmation.
+
+---
+
+## Entry 010 — Phase 08 Authorization
+
+- **Date:** 2026-12-12
+- **Phase:** 08 — Local Storage & Persistence (implementation + tests)
+- **Tool/Model:** Devin (SWE-2 Flash Medium)
+- **Purpose:** Dataset Bangla corrections, SharedPreferences read-state store,
+  startup hydration, durable save integration, persistence tests.
+- **Prompt (verbatim):**
+
+> # Phase 08 — Local Storage & Persistence
+>
+> Execute Phase 08 only under the acknowledged Master Development Instructions and approved architecture.
+>
+> Phase 07 is accepted subject to the dataset corrections below.
+>
+> ## 1. Original Dataset Correction
+>
+> The original assessment PDF has been independently reviewed through ChatGPT-assisted document extraction.
+>
+> Replace the title_bn and body_bn fields of the five supplied records with the following source-derived values. Only PDF extraction-related spacing artifacts have been normalized.
+>
+> n_001:
+> - title_bn: ক্লাসের সময় পরিবর্তন
+> - body_bn: আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।
+>
+> n_002:
+> - title_bn: ছুটির বিজ্ঞপ্তি
+> - body_bn: জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।
+>
+> n_003:
+> - title_bn: পরীক্ষার অনুস্মারক
+> - body_bn: মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।
+>
+> n_004:
+> - title_bn: অ্যাপের নতুন সংস্করণ এসেছে
+> - body_bn: সর্বশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।
+>
+> n_005:
+> - title_bn: লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে
+> - body_bn: গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।
+>
+> Preserve all other supplied fields, seven additional notices, ordering, and initial read flags.
+>
+> Update dataset regression tests and remove obsolete uncertainty notes from current documentation while preserving historical AI usage records.
+>
+> ## 2. Engineering Rules
+>
+> Implement the approved persistence architecture using the existing shared_preferences dependency.
+>
+> Maintain Clean Architecture, SOLID, DRY, KISS, YAGNI, SSOT, explicit DI, immutability, and testability.
+>
+> Follow the approved file tree and existing Failure/Result contracts.
+>
+> Keep storage implementation outside domain and presentation.
+>
+> No manual Singleton, duplicate cache, unnecessary database, or speculative abstraction.
+>
+> ## 3. Persistence Contract & Implementation
+>
+> Implement the approved read-state storage abstraction and SharedPreferences implementation.
+>
+> Use the approved versioned storage key:
+>
+> `notice_101.read_ids.v1`
+>
+> Requirements:
+>
+> - Persist read IDs as a deterministic, deduplicated collection.
+> - Preserve original dataset read flags.
+> - Handle missing storage as a valid first-launch state.
+> - Safely handle obsolete notice IDs.
+> - Validate stored values.
+> - Map storage failures to typed failures.
+> - Avoid silently treating corrupted or failed storage reads as successful initialization.
+> - Use the installed SharedPreferences API appropriate for reliable asynchronous access.
+>
+> Keep the storage contract injectable and independently testable.
+>
+> Do not persist full notice objects or duplicate the bundled dataset.
+>
+> ## 4. Startup Hydration
+>
+> Implement the approved initialization flow:
+>
+> 1. Load and validate the bundled dataset.
+> 2. Load persisted read IDs.
+> 3. Reconcile persisted IDs with valid dataset IDs.
+> 4. Initialize authoritative mock API read state.
+> 5. Make hydrated state available before the first notice fetch.
+>
+> Preserve the existing initialReadIds integration seam.
+>
+> Ensure repeated initialization does not reset successful read flags.
+>
+> Prepare the composition boundary for Phase 09 without prematurely implementing feature providers or ViewModels.
+>
+> ## 5. Durable Save Consistency
+>
+> Integrate persistence into individual and bulk mock save operations.
+>
+> Ensure:
+>
+> - Successful individual reads are persisted.
+> - Successful bulk reads are persisted.
+> - Subsequent GET responses reflect committed read flags.
+> - Repeated read operations remain idempotent.
+> - Simulated API failures never write incorrect read flags.
+> - Storage failures do not produce successful API responses.
+> - Failed operations preserve previous authoritative state.
+> - Bulk saves use a single coherent storage update.
+>
+> Prefer persisting the candidate read-ID collection before publishing the corresponding successful in-memory state.
+>
+> Define a clear commit boundary.
+>
+> Handle cancellation before and after persistence consistently. Do not report an operation as rolled back when its durable commit has already succeeded.
+>
+> Do not claim transactional or crash-proof guarantees beyond SharedPreferences capabilities.
+>
+> ## 6. Concurrency & Restart Recovery
+>
+> Protect storage read-modify-write operations against lost updates.
+>
+> Use a minimal serialized mutation strategy or equivalent justified mechanism.
+>
+> Cover:
+>
+> - Concurrent individual saves.
+> - Individual and bulk save conflicts.
+> - Duplicate requests.
+> - Failed storage writes.
+> - Cancellation during persistence.
+> - Restart before and after successful persistence.
+>
+> Ensure storage-level serialization complements, rather than duplicates, the planned Phase 09 presentation concurrency strategy.
+>
+> Do not implement optimistic UI orchestration yet.
+>
+> ## 7. Tests
+>
+> Implement focused deterministic persistence and repository integration tests.
+>
+> Cover:
+>
+> - First launch with no saved state.
+> - Hydration of existing read IDs.
+> - Preservation of default read flags.
+> - Individual save persistence.
+> - Bulk save persistence.
+> - Idempotent repeated saves.
+> - Recreated adapter/repository reading previously saved state.
+> - Obsolete IDs and duplicate IDs.
+> - Malformed stored values.
+> - Storage read/write failures.
+> - API failure without incorrect persistence.
+> - Concurrent saves without lost updates.
+> - Cancellation and commit-boundary behavior.
+> - Corrected original Bangla dataset values.
+>
+> Use isolated storage and appropriate test doubles.
+>
+> Distinguish simulated restart tests from actual device process restart verification.
+>
+> Actual device restart verification remains scheduled for Phase 13.
+>
+> ## 8. Documentation
+>
+> Update relevant sections of:
+>
+> - docs/ARCHITECTURE.md
+> - docs/MOCK_API.md
+> - docs/LOCAL_STORAGE.md
+> - docs/REQUIREMENTS.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/AI_USAGE_LOG.md
+>
+> Record:
+>
+> - Actual persistence files and contracts.
+> - Storage schema and key.
+> - Hydration and durable save flows.
+> - Failure and concurrency semantics.
+> - SharedPreferences limitations.
+> - Corrected source-derived Bangla content.
+> - Actual verification results.
+>
+> Append this prompt verbatim to the AI usage log.
+>
+> Update FR10 traceability without claiming actual device restart verification prematurely.
+>
+> ## 9. Verification
+>
+> Use Windows-native FVM commands.
+>
+> Perform:
+>
+> - Formatting of affected Dart files.
+> - Persistence and architecture boundary review.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+>
+> Run code generation or dependency resolution only if genuinely required by authorized changes.
+>
+> Report new persistence test count and cumulative test count separately.
+>
+> Avoid redundant checks and builds.
+>
+> ## 10. Restrictions
+>
+> - Persistence implementation, required data-layer integration, and specified dataset corrections only.
+> - No Riverpod feature providers or ViewModels.
+> - No final Notices UI.
+> - No optimistic UI orchestration.
+> - No optional features.
+> - No unnecessary dependencies.
+> - No SDK or environment changes.
+> - No APK/AAB builds.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 09.
+>
+> ## 11. Acceptance Criteria
+>
+> - Original five Bangla records corrected.
+> - Exactly 12 valid bilingual notices preserved.
+> - SharedPreferences persistence implemented.
+> - Startup hydration implemented.
+> - Individual and bulk read-state persistence working.
+> - Failed saves preserve previous state.
+> - Concurrent mutations do not lose updates.
+> - Restart recovery verified through deterministic tests.
+> - Storage limitations accurately documented.
+> - Architecture boundaries preserved.
+> - All tests pass and zero analyzer issues.
+> - Documentation and AI usage log updated.
+>
+> Return the concise Master Prompt phase completion report, including actual persistence file tree, storage schema, hydration flow, commit semantics, test results, and remaining limitations.
+>
+> Stop and wait for Phase 09 authorization.
+
+- **Outcome:** All five supplied Bangla records corrected to owner-supplied
+  source-derived values (uncertainty notes removed). ReadStateStore contract +
+  SharedPreferencesReadStateStore (key notice_101.read_ids.v1, sorted JSON
+  {"read_ids":[…]}); corrupt→ParseFailure, I/O→StorageFailure. MockHttpAdapter:
+  store injection, _mutationQueue serialization, persist-before-publish commit
+  boundary, storage_failure→StorageFailure mapping. loadNoticeBootstrap
+  hydration with dataset validation + obsolete-id reconcile. 21 new tests
+  (7 store + 14 persistence); cumulative 91 pass; analyze clean.
+- **Human review:** pending owner confirmation.
+> # Phase 09 — Riverpod Providers & Notices State Management
+>
+> Execute Phase 09 only under the acknowledged Master Development Instructions and approved architecture.
+>
+> Phase 08 is accepted. Preserve existing domain, data, persistence, and design-system implementations.
+>
+> ## 1. Engineering Rules
+>
+> Maintain Feature-First Clean Architecture, MVVM-style presentation, SOLID, DRY, KISS, YAGNI, SoC, SSOT, explicit DI, immutability, loose coupling, and high cohesion.
+>
+> Use installed Riverpod 3.x and riverpod_annotation/generator 4.x supported APIs.
+>
+> Use generated providers and an appropriate generated Notifier/AsyncNotifier.
+>
+> Use Freezed for immutable presentation state where approved.
+>
+> Do not introduce GetX, BLoC, ChangeNotifier, manual Singletons, global mutable state, duplicate caches, or unnecessary abstractions.
+>
+> Presentation ViewModels must depend on domain contracts/use cases, not concrete data implementations.
+>
+> ## 2. Composition Root & Dependency Injection
+>
+> Implement the approved provider graph and runtime composition.
+>
+> Wire:
+>
+> - ReadStateStore.
+> - SharedPreferences implementation.
+> - Dataset loader.
+> - Startup hydration.
+> - MockDebugControls.
+> - Connectivity service.
+> - MockHttpAdapter.
+> - Dio.
+> - NoticesApiDataSource.
+> - NoticeRepository implementation.
+> - Domain use cases.
+> - Notices ViewModel.
+>
+> Keep concrete implementation wiring in the composition root.
+>
+> Ensure hydration completes before the first notice fetch.
+>
+> Handle initialization failures through recoverable typed state rather than an indefinite splash screen or unhandled startup exception.
+>
+> Use appropriate provider lifetimes, dependency overrides, and resource disposal.
+>
+> Do not recreate the authoritative adapter during normal refresh, filtering, locale changes, or theme changes.
+>
+> ## 3. Connectivity Integration
+>
+> Connect the existing injectable connectivity probe to connectivity_plus.
+>
+> Implement:
+>
+> - Initial connectivity detection.
+> - Connectivity change handling.
+> - Offline mock API behavior.
+> - Recovery after reconnection.
+> - Proper subscription disposal.
+>
+> Use connectivity status as the mock API's offline simulation signal, not proof of actual internet reachability.
+>
+> Do not introduce external network probes or real API calls.
+>
+> Do not automatically retry failed mutations merely because connectivity changes.
+>
+> ## 4. Immutable Presentation State
+>
+> Implement the approved Notices state model.
+>
+> Represent only necessary state:
+>
+> - Notice collection.
+> - Initial loading status.
+> - Refresh status.
+> - Load failure.
+> - Selected All/Unread filter.
+> - Expanded notice identifiers.
+> - Pending individual operations.
+> - Pending bulk operation.
+> - Recoverable save failure and Retry context.
+>
+> Derive rather than duplicate:
+>
+> - Total unread count.
+> - Filtered visible notices.
+> - Temporary expanded-read visibility.
+> - Empty state.
+> - Caught-up state.
+> - Operation availability.
+>
+> Keep transient UI effects separate from persistent business state where appropriate.
+>
+> Do not store BuildContext, widgets, localized strings, or data DTOs in state.
+>
+> ## 5. Initial Loading & Refresh
+>
+> Implement initial fetching through the domain use case.
+>
+> Support:
+>
+> - Initial loading.
+> - Successful list response.
+> - Empty dataset.
+> - Typed load failure.
+> - Retry after failure.
+> - Pull-to-refresh orchestration.
+> - Refresh loading state for Phase 10 skeleton rendering.
+>
+> Preserve the approved five-second GET delay.
+>
+> Protect against overlapping fetches, stale responses, and provider disposal.
+>
+> Refresh must not overwrite newer committed read flags or pending optimistic operations.
+>
+> Do not recreate storage, dataset, or mock runtime on ordinary refresh.
+>
+> ## 6. Filtering & Unread Count
+>
+> Implement All and Unread filters.
+>
+> Requirements:
+>
+> - Immediate reactive unread count.
+> - Filtering derived from the authoritative presentation collection.
+> - Stable notice ordering.
+> - No duplicated mutable filtered collection.
+> - Correct distinction between empty dataset and caught-up state.
+>
+> Preserve the approved Unread expansion behavior:
+>
+> - Opening an unread notice expands it in place.
+> - Its read flag changes optimistically.
+> - Unread count decreases immediately.
+> - The expanded read notice temporarily remains visible in the Unread list.
+> - It disappears when collapsed or when the user leaves the filter.
+> - Failed save restores unread status and count while preserving readable expanded content.
+> - Caught-up state appears only when unread count is zero and no temporarily visible expanded notice remains.
+>
+> Do not implement category filters in this phase.
+>
+> ## 7. Optimistic Individual Read
+>
+> Implement notice expansion and optimistic mark-as-read.
+>
+> Required flow:
+>
+> 1. Validate the selected notice.
+> 2. Expand it in place.
+> 3. If already read, do not issue another save.
+> 4. If unread, capture the affected pre-operation state.
+> 5. Immediately update the read flag and derived unread count.
+> 6. Register the pending operation.
+> 7. Execute MarkNoticeRead.
+> 8. On success, reconcile with the returned authoritative Notice.
+> 9. On failure, restore only the affected optimistic changes.
+> 10. Expose a typed, recoverable save failure with Retry context.
+> 11. Clear pending state safely.
+>
+> Preserve expanded content after failed saves.
+>
+> Prevent duplicate save requests caused by rapid or repeated taps.
+>
+> Do not block unrelated notice expansion unnecessarily.
+>
+> ## 8. Optimistic Mark All Read
+>
+> Implement the bulk read operation.
+>
+> Requirements:
+>
+> - Snapshot affected unread notices only.
+> - Optimistically mark affected notices read.
+> - Update unread count immediately.
+> - Execute MarkAllNoticesRead.
+> - Reconcile successful results.
+> - Roll back affected changes on failure.
+> - Preserve unrelated successful operations.
+> - Expose appropriate bulk Retry context.
+> - Prevent duplicate bulk requests.
+> - Handle conflicts with pending individual saves.
+>
+> When all notices are already read, avoid unnecessary save requests.
+>
+> Do not use whole-state rollback if it can overwrite newer unrelated changes.
+>
+> ## 9. Concurrency & Lifecycle Safety
+>
+> Follow the approved concurrency strategy.
+>
+> Handle:
+>
+> - Rapid repeated taps.
+> - Concurrent saves for different notices.
+> - Individual versus bulk conflicts.
+> - Refresh during pending saves.
+> - Out-of-order responses.
+> - Stale fetch completion.
+> - Retry while another operation is pending.
+> - Filter changes during pending operations.
+> - Provider disposal and recreation.
+> - Cancellation around persistence commit boundaries.
+>
+> Use operation sequence identifiers, affected-item snapshots, pending-operation guards, and fetch epochs only where justified.
+>
+> Prefer the simplest strategy that guarantees correctness.
+>
+> Never roll back an operation known to have committed successfully.
+>
+> If cancellation or response loss leaves commit status uncertain, reconcile against authoritative state before declaring rollback or retrying.
+>
+> Do not claim exactly-once execution or transactional guarantees beyond the implemented architecture.
+>
+> ## 10. Retry & UI Effect Contracts
+>
+> Expose presentation-ready contracts for:
+>
+> - Initial load Retry.
+> - Individual save Retry.
+> - Bulk save Retry.
+> - Friendly localized error presentation in Phase 10/11.
+> - One-time snackbar effects.
+>
+> Retry must target the correct failed operation using current state.
+>
+> Avoid stale Retry actions overwriting newer successful changes.
+>
+> Ensure one-time effects are not repeatedly emitted by unrelated rebuilds or state changes.
+>
+> No raw exception messages or HTTP errors in user-facing state.
+>
+> Do not implement actual snackbar widgets or final screen rendering in this phase.
+>
+> ## 11. Debug Control Integration
+>
+> Expose the existing deterministic mock controls through the approved composition boundary:
+>
+> - Fail next load once.
+> - Fail next save once.
+> - Empty-response mode.
+>
+> Ensure controls operate on the same authoritative mock runtime used by the repository.
+>
+> Preserve one-shot consumption semantics.
+>
+> Keep debug controls unavailable through normal release UI.
+>
+> Actual debug demonstration UI remains deferred.
+>
+> ## 12. State Management Tests
+>
+> Create deterministic provider and ViewModel tests using ProviderContainer overrides and appropriate test doubles.
+>
+> Cover:
+>
+> - Provider composition and dependency overrides.
+> - Hydration before initial fetch.
+> - Initialization failure and recovery.
+> - Initial loading, success, empty, error, and Retry.
+> - Refresh success and failure.
+> - All/Unread filtering.
+> - Reactive unread count.
+> - Expansion without unnecessary save.
+> - Optimistic individual success.
+> - Individual failure and targeted rollback.
+> - Individual Retry.
+> - Optimistic bulk success.
+> - Bulk failure and targeted rollback.
+> - Bulk Retry.
+> - Duplicate request prevention.
+> - Concurrent independent saves.
+> - Individual/bulk conflict handling.
+> - Refresh during pending operations.
+> - Out-of-order and stale responses.
+> - Preservation of unrelated successful changes.
+> - Temporary expanded-read visibility.
+> - Caught-up state.
+> - Connectivity failure and recovery.
+> - Cancellation and uncertain commit reconciliation.
+> - Provider disposal and resource cleanup.
+> - One-time UI effect consumption.
+>
+> Use controlled asynchronous completion and injected timing.
+>
+> Avoid unnecessary real-time delays and meaningless coverage-padding tests.
+>
+> ## 13. Documentation
+>
+> Update relevant sections of:
+>
+> - docs/ARCHITECTURE.md
+> - docs/REQUIREMENTS.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/MOCK_API.md
+> - docs/LOCAL_STORAGE.md
+> - docs/AI_USAGE_LOG.md
+>
+> Document actual provider graph, state model, state transitions, optimistic operations, rollback semantics, concurrency guards, Retry behavior, lifecycle management, and verification results.
+>
+> Correct any documentation that overstates SharedPreferences atomicity or durability guarantees.
+>
+> Append this prompt verbatim to the AI usage log.
+>
+> Distinguish state-management completion from final UI and device-level verification.
+>
+> ## 14. Verification
+>
+> Use Windows-native FVM commands.
+>
+> Run:
+>
+> - Required Riverpod and Freezed code generation.
+> - Formatting of affected Dart files.
+> - Architecture/import-boundary review.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+>
+> Report generated files, new state-management test count, cumulative test count, and actual analyzer results.
+>
+> Run dependency resolution only if genuinely required.
+>
+> Avoid redundant builds and environment checks.
+>
+> ## 15. Restrictions
+>
+> - Provider composition and presentation state management only.
+> - Existing domain/data/storage changes permitted only when necessary for approved integration or correctness.
+> - No final Notices screen.
+> - No notice cards or feature UI widgets.
+> - No additional routes.
+> - No optional category, swipe, undo, or attachment features.
+> - No unnecessary dependency changes.
+> - No SDK or environment changes.
+> - No real network requests.
+> - No APK/AAB builds.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 10.
+>
+> ## 16. Acceptance Criteria
+>
+> - Generated Riverpod provider graph implemented.
+> - Startup hydration integrated.
+> - Connectivity-aware mock runtime integrated.
+> - Immutable presentation state implemented.
+> - Initial loading, refresh, error, empty, and Retry state functional.
+> - All/Unread filtering and reactive unread count functional.
+> - Approved expansion behavior preserved.
+> - Individual and bulk optimistic updates functional.
+> - Targeted rollback and Retry functional.
+> - Duplicate requests and concurrency conflicts safely handled.
+> - Stale responses and lifecycle issues addressed.
+> - Persistence commit consistency preserved.
+> - Architecture boundaries maintained.
+> - All tests pass and zero analyzer issues.
+> - Documentation and AI usage log updated.
+> - No unauthorized feature implementation.
+>
+> Return the concise Master Prompt phase completion report.
+>
+> Include actual file tree, provider graph, state model, concurrency strategy, optimistic operation behavior, generated files, test results, and remaining limitations.
+>
+> Stop and wait for Phase 10 authorization.
+
+- **Outcome:** Generated Riverpod 3.x provider graph (riverpod_annotation 4.x):
+  full DI chain sharedPreferences→readStateStore→noticeBootstrap→
+  mockHttpAdapter→dio→api→repository→usecases→noticesProvider; hydration
+  completes before first fetch; connectivity_plus wired as offline signal;
+  debugFlagsProvider exposes the same MockDebugControls instance. Immutable
+  NoticesUiState (status machine, filter, expandedIds, temporarilyVisibleIds,
+  pendingOps, SaveFailureInfo retry context) + NoticesNotifier with serialized
+  _opQueue, pending-op guards, targeted rollback, _mergeReadFlags refresh
+  merge, _fetchInFlight/_fetchEpoch guards, retryLoad/retrySave/consumeSaveFailure.
+  Derived visibleNotices/unreadCount providers. 25 new notifier/composition
+  tests; cumulative 116 pass; analyze clean; codegen 9 outputs.
+- **Human review:** pending owner confirmation.
+
+---
+
 *End of log — entries appended chronologically as phases are authorized.*

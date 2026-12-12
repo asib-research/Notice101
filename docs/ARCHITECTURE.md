@@ -179,38 +179,46 @@ real relocated Material library (full API: Scaffold/ThemeData/FilterChip/SnackBa
 Icons + GlobalMaterialLocalizations). Router uses a plain `Provider<GoRouter>` for
 now; riverpod_annotation codegen arrives with feature providers (Phase 06/09).
 
-## 4. Provider Graph (generated via riverpod_annotation)
+## 4. Provider Graph (generated via riverpod_annotation — implemented Phase 09)
 
 ```text
-sharedPreferencesProvider ──► readStateStoreProvider ──► initialReadIdsProvider
-                                                        │
-connectivityStreamProvider ──► mockHttpAdapterProvider ─┤
-debugFlagsProvider ─────────────────────────────────────┤
-                                                        ▼
-                                              dioProvider (baseOptions)
-                                                        │
-                                              noticesApiDataSourceProvider
-                                                        │
-                                              noticeRepositoryProvider
-                                              ┌─────────┴──────────┐
-                                   getNoticesProvider  markNoticeReadProvider
-                                   markAllNoticesReadProvider
-                                                        │
-                              noticesNotifierProvider (authoritative state)
-                                   │            │            │
-                    activeFilterProvider  expandedIdsProvider  derived:
-                    visibleNoticesProvider, unreadCountProvider
-                                                        │
-                                              appRouterProvider → NoticesView
+sharedPreferencesProvider.future ──► readStateStoreProvider.future
+        │                                   │
+        │                    noticeBootstrapProvider.future
+        │                    (dataset validate → store read → reconcile)
+        │                                   │
+        │              mockHttpAdapterProvider.future ◄── connectivityProvider
+        │              (authoritative mock runtime, keepAlive)   (StreamProvider,
+        │                                   │                     connectivity_plus)
+        │                        dioProvider.future
+        │                                   │
+        │                 noticesApiDataSourceProvider.future
+        │                                   │
+        │                noticeRepositoryProvider.future ◄── debugFlagsProvider
+        │                                   │            (same MockDebugControls
+        │              ┌────────────────────┼────────────┐   instance as adapter)
+        │   getNoticesProvider.future  markNoticeReadProvider.future
+        │   markAllNoticesReadProvider.future
+        │                                   │
+        └──────────────► noticesProvider (Notifier<NoticesUiState>, keepAlive)
+                                   │
+                    derived: visibleNoticesProvider, unreadCountProvider
 ```
 
-- `noticesNotifierProvider`: `Notifier<NoticesUiState>` — holds `AsyncValue`-style
-  `{status, notices, pendingOps, lastError}`; owns fetch/refresh/markRead/markAllRead.
-- `activeFilterProvider`: `Notifier<NoticeFilter>`; `expandedIdsProvider`:
-  `Notifier<Set<String>>`; `visibleNoticesProvider`/`unreadCountProvider`: derived
-  `Provider`s — no duplicated mutable counters (FR02/SSOT).
-- Lifecycles: app-scoped providers (`keepAlive` default for singletons); screen providers
-  auto-dispose where ephemeral. Async completions guarded by mounted/disposal checks.
+- `noticesProvider`: `Notifier<NoticesUiState>` (generated name; class
+  `NoticesNotifier`) — single owner of collection, filter, expansion, pending ops,
+  and recoverable save failures. Filter and expanded ids live **inside** the
+  immutable state (no separate notifier providers — avoids split-state sync bugs).
+- `connectivityProvider`: `StreamProvider<List<ConnectivityResult>>` wrapping
+  connectivity_plus; the adapter's `isOnline` probe reads its latest value
+  (defaults online before first event). It is the mock's offline-simulation
+  signal only — not proof of internet reachability.
+- `debugFlagsProvider`: exposes the same `MockDebugControls` instance injected
+  into the adapter (identity-verified in tests).
+- Lifetimes: all composition providers `keepAlive` — the adapter/dataset/storage
+  are never recreated on refresh, filter, locale, or theme changes; only a
+  bootstrap retry (`retryLoad` with no repository) invalidates the chain.
+- Async completions guarded by `_disposed` + fetch-epoch checks (§7).
 
 ## 5. Data Flows
 
@@ -253,20 +261,38 @@ State machine (noticesNotifier): `initial → loading → ready ⇄ refreshing`,
 `ready → error(retryable)`, `error → loading` on Retry. Empty is a derived view state
 (`ready` + empty filtered list), not a fetch status.
 
-**Pending ops:** `pendingOps: Map<String, PendingOp>` keyed `read:<id>` / `bulk`.
-Every mutating method first checks its key — duplicate calls return immediately
-(double-tap/Retry protection, FR09).
+**Pending ops:** `pendingOps: Set<String>` keyed `read:<id>` / `bulk` inside
+`NoticesUiState`. Every mutating method checks its key — duplicate calls return
+immediately (double-tap/Retry protection, FR09). While `bulk` is pending, new
+individual saves are refused (the bulk covers them); individual pending ops do
+not block bulk — its execution-time snapshot simply excludes ids already
+optimistically read.
 
-**Snapshots & rollback:** each `PendingOp` stores `{affectedIds → previousIsRead}`.
-On failure, restore `is_read` for affected ids **only where** `current.is_read ==
-optimisticTarget` AND the id has no newer committed op — tracked by a per-notice
-`lastOpSeq` (monotonic). This guarantees bulk rollback cannot resurrect a notice that a
-concurrent individual save already committed, and individual rollback cannot overwrite
-unrelated successes (FR07).
+**Serialized mutation queue (implemented simplification):** all saves run
+through a single `_opQueue` future chain — at most one repository mutation is
+in flight. This subsumes the originally sketched per-id `lastOpSeq` rollback
+guards: snapshots can never overlap, so rollback is always safe and an
+individual-vs-bulk conflict resolves by execution order (verified by test:
+bulk failure cannot resurrect an id committed by an earlier individual save).
+Trade-off: mutations are strictly ordered, matching the adapter's own
+`_mutationQueue` — no throughput concern at 12 notices.
 
-**Refresh during pending saves:** GET response merged id-by-id: ids with pending ops
-keep their optimistic local value; all others take server truth. Request epoch counter
-discards stale GET responses.
+**Targeted rollback:** individual failure restores `is_read=false` **only** for
+that id and only while the optimistic flag is still present (never clobbers a
+newer committed value); bulk failure restores exactly the snapshot of ids that
+were unread at call time. Expansion, filter, and unrelated successful ops are
+preserved. Failures surface as `SaveFailureInfo.individual(id)` /
+`.bulk()` — a typed retry context, not a raw exception; `consumeSaveFailure()`
+is the one-time UI-effect acknowledgement and `retrySave()` re-validates
+through the normal guards (safe no-op if state already moved on).
+
+**Refresh during pending saves:** `_fetchInFlight` deduplicates overlapping
+GETs; on success the fresh list is merged id-by-id — ids covered by pending
+ops keep their local optimistic `is_read`, everything else takes server truth
+(`_mergeReadFlags`). `_fetchEpoch` additionally discards completions that
+arrive after a newer fetch started (defensive; overlap is already prevented).
+A refresh **failure** keeps existing data and surfaces `loadFailure` on the
+ready state; an initial failure yields `status=error` + typed `Failure`.
 
 **Unread-filter expansion rule (REVISED, Phase 04 approved):** opening an unread
 notice under the Unread filter expands it in place and optimistically marks it read
@@ -325,7 +351,7 @@ stream; mocktail for Dio adapter edge cases where justified.
   device restart verification documented separately from simulated tests.
 - Coverage: `flutter test --coverage`; target ≥95% meaningful non-generated LOC.
 
-## 11. Phase 04/05/06 Outcome (implemented so far)
+## 11. Phase 04–09 Outcome (implemented so far)
 
 Phase 06 — domain layer implemented (pure Dart, no Flutter/Riverpod/Dio imports):
 - `domain/entities/notice.dart` — hand-written immutable entity (const ctor, full
@@ -339,6 +365,63 @@ Phase 06 — domain layer implemented (pure Dart, no Flutter/Riverpod/Dio import
   business-rule location per operation, constructor injection, no base-class ceremony.
 - `core/errors/failures.dart` — added `ValidationFailure` (domain input validation).
 - `publishedAt` stored raw `HH:mm:ss`; display formatting deferred to presentation.
+
+Phase 07 — data layer implemented:
+- `data/models/notice_dto.dart` + `api_responses.dart` — freezed 4.x DTOs with
+  generated `.freezed.dart`/`.g.dart`; exact wire field names via `@JsonKey`.
+- `data/datasources/notices_dataset.dart` — parses `assets/data/notices.json`
+  (12 records); `load()` uses rootBundle, `parse()` is pure for tests.
+- `data/datasources/mock_http_adapter.dart` — Dio `HttpClientAdapter`; routes
+  GET /notices(+?filter=unread), POST /notices/{id}/read, POST /notices/read-all;
+  injected getDelay(5s)/postDelay(500ms), clock, `isOnline` probe, debug
+  controls; authoritative in-memory `_readIds` (dataset `is_read` ∪
+  `initialReadIds`); `noticeById` exposes current state without extra GET.
+- `data/datasources/notices_api_data_source.dart` — typed Dio calls → DTOs.
+- `data/datasources/mock_debug_controls.dart` — failNextLoad/failNextSave
+  (one-shot 500s) + emptyResponse toggle.
+- `data/mappers/notice_mapper.dart` — DTO→entity; validates id/category/
+  HH:mm:ss/non-empty bilingual fields; duplicate-id detection; throws
+  FormatException → repository maps to ParseFailure.
+- `data/repositories/notice_repository_impl.dart` — implements domain contract;
+  maps DioException→Network/ServerFailure, FormatException/TypeError→ParseFailure;
+  markNoticeRead resolves entity via adapter.noticeById (no extra GET).
+- Read flags are IN-MEMORY ONLY in Phase 07 (do not survive restart); the
+  `initialReadIds` ctor seam is the Phase 08 hydration boundary.
+
+Phase 08 — persistence implemented:
+- `core/storage/read_state_store.dart` — `ReadStateStore` contract +
+  `SharedPreferencesReadStateStore` (key `notice_101.read_ids.v1`, JSON
+  `{"read_ids":[sorted]}`); corrupt payloads → ParseFailure, I/O → StorageFailure.
+- `MockHttpAdapter` gained `store` param + `_mutationQueue` serialization +
+  persist-before-publish commit boundary; storage failure → 500
+  `storage_failure` → `StorageFailure` in repository.
+- `data/notice_runtime.dart` — `loadNoticeBootstrap()` hydration: dataset
+  validate → store read → obsolete-id reconcile → `NoticeBootstrap.readIds`
+  for `initialReadIds`. Phase 09 composition seam.
+- Dataset corrected per owner-supplied authoritative Bangla (n_001–n_005).
+
+Phase 09 — presentation state management implemented:
+- `presentation/states/notice_filter.dart` — sealed `NoticeFilter {All, Unread}`
+  (Category slot reserved for Phase 12 per approved design).
+- `presentation/states/notices_state.dart` — immutable `NoticesUiState`
+  (hand-written value type matching the domain-entity convention): status
+  machine `loading/refreshing/ready/error`, `hasLoaded`, notices, filter,
+  expandedIds, temporarilyVisibleIds, pendingOps, `loadFailure`,
+  `SaveFailureInfo` retry context; derived getters `unreadCount`,
+  `visibleNotices`, `isDatasetEmpty`, `isCaughtUp`, `canMarkAllRead`.
+- `presentation/viewmodels/notices_notifier.dart` — `NoticesNotifier`
+  (`@Riverpod(keepAlive: true)` → `noticesProvider`): async `build()` waits on
+  `noticeRepositoryProvider` (which transitively awaits hydration), initial
+  fetch, refresh, filter/expand, optimistic individual + bulk saves with
+  targeted rollback, serialized `_opQueue`, pending-op guards, retry context;
+  derived `visibleNoticesProvider`/`unreadCountProvider`.
+- `core/network/connectivity_provider.dart` — `connectivityProvider`
+  StreamProvider (connectivity_plus 7.x `List<ConnectivityResult>` API);
+  feeds the adapter's offline probe. Disposal handled by Riverpod.
+- `app/providers/app_providers.dart` — full generated DI graph (see §4);
+  `app/providers/debug_flags_provider.dart` — shared controls instance.
+- `data/notice_runtime.dart` consumed via `noticeBootstrapProvider` —
+  hydration completes before the adapter/repository/first fetch exist.
 
 Phase 05 — foundation implemented: bootstrap, router, themes, tokens, widgets (see
 TECHNICAL_DECISIONS.md). Phase 04 — deps/FVM/branch (see §3a).

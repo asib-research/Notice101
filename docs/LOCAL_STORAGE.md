@@ -1,59 +1,99 @@
 # Notice 101 — Local Storage (Read-State Persistence)
 
 Strategy: **SharedPreferences** — one key, JSON payload. No database, no duplicate
-cache. The mock adapter's in-memory map is the runtime source of truth; prefs is its
-durable mirror, written only on confirmed success.
+cache. The mock adapter's in-memory read set is the runtime source of truth; prefs
+is its durable mirror, committed *before* the in-memory state is published.
+
+Status: **implemented (Phase 08)** — `lib/core/storage/read_state_store.dart`,
+`lib/features/notices/data/datasources/mock_http_adapter.dart` (persist path),
+`lib/features/notices/data/notice_runtime.dart` (hydration).
 
 ## 1. Schema
 
 | Key | Type | Content |
 |-----|------|---------|
-| `notice_101.read_ids.v1` | String (JSON) | `{"read_ids": ["n_002","n_004",…]}` — ids with `is_read=true` |
+| `notice_101.read_ids.v1` | String (JSON) | `{"read_ids": ["n_001","n_002",…]}` — sorted, deduplicated ids with `is_read=true` |
 
 - Versioned key suffix allows future schema migration.
 - Only `true` flags stored; absent id ⇒ unread. Payload stays tiny (≤12 ids).
-- Storage location: `ReadStateStore` (`core/storage/read_state_store.dart`) — the only
-  class touching SharedPreferences; consumed by bootstrap (read) and repository impl
-  (write). Preferences instance injected via provider for test overrides.
+- Deterministic encoding: ids sorted before serialization.
+- `ReadStateStore` (contract) + `SharedPreferencesReadStateStore` (impl) in
+  `core/storage/` — the only classes touching SharedPreferences. The prefs
+  instance is constructor-injected for test overrides
+  (`SharedPreferences.setMockInitialValues` in tests).
 
-## 2, 3. Lifecycle
+## 2. Hydration (startup)
 
-**Hydration (startup):**
-1. `bootstrap()` → `ReadStateStore.readAll()` → `Set<String>` of read ids.
-2. Passed as `initialReadIds` override → `MockHttpAdapter` seeds its in-memory map:
-   `is_read = id ∈ initialReadIds` for every dataset record.
-3. First `GET /notices` therefore already reflects persisted state — mock memory and
-   durable storage start consistent.
+`loadNoticeBootstrap({store, datasetLoader})` → `Result<NoticeBootstrap>`:
 
-**Individual save:** POST success → repository calls `store.add(id)` → prefs updated.
-**Bulk save:** POST read-all success → `store.addAll(currentUnreadIds)` (or replace with
-full known-read set — final form decided in Phase 08; semantics identical).
+1. Load + parse `assets/data/notices.json` (injectable loader for tests).
+2. Validate the full dataset through `NoticeMapper` — corrupt asset fails at
+   bootstrap with `ParseFailure`, not at first fetch.
+3. `store.readReadIds()` → persisted id set.
+4. Reconcile: `readIds = persisted ∩ valid dataset ids` (obsolete ids dropped).
+5. Composition root (Phase 09) constructs
+   `MockHttpAdapter(notices, initialReadIds: readIds, store: store, ...)`.
+
+First `GET /notices` therefore already reflects persisted state. Repeated
+initialization preserves committed flags because they were persisted on save.
+Storage read failure or corrupt payload → `FailureResult` (never silently empty).
+
+## 3. Durable Save Flow (commit boundary)
+
+On `POST /notices/{id}/read` and `POST /notices/read-all`:
+
+1. Route + delay + one-shot failure checks (unchanged).
+2. Build **candidate** read-id set (current ∪ new ids / all dataset ids).
+3. `store.saveReadIds(candidate)` — single atomic `setString` write.
+4. **Only on success** publish candidate to adapter memory, then respond 200.
+5. Storage failure → HTTP 500 `{"error":"storage_failure"}` → repository maps to
+   `StorageFailure`; memory unchanged, previous durable state intact.
+
+- Mutations are serialized through the adapter's `_mutationQueue` — concurrent
+  individual/bulk saves compose as sequential read-modify-write cycles; no lost
+  updates.
+- `updated` count for read-all is computed inside the serialized section.
+- Idempotent: re-reading an already-read id rewrites the same set — harmless.
+- Cancellation during the injected delay aborts before any persistence. If a
+  request is cancelled *after* the durable write, the commit stands — the op is
+  NOT reported as rolled back (documented boundary; no crash-atomicity claimed
+  beyond SharedPreferences `setString` semantics).
+- API-simulated failures (one-shot flags, offline) never reach the store.
 
 ## 4. Consistency Rules
 
-- Writes happen **only after** a successful POST response — failed/rolled-back ops never
-  persist wrong flags (FR07/FR10).
-- Mock memory updates inside the adapter on POST success; repository persistence write
-  follows immediately. If prefs write fails → `StorageFailure`: session state remains
-  correct (memory authoritative for the session), error surfaced via snackbar/log —
-  never silently swallowed.
-- Obsolete ids (persisted id no longer in dataset): ignored during hydration; pruned on
-  next successful bulk write. No crash, no phantom badges.
-- App terminated mid-operation: only *completed* POSTs were persisted; in-flight
-  optimistic state is memory-only → next launch shows last committed truth. Correct
-  by design (no partial writes — single JSON value written atomically via
-  `setString`).
-- Refresh/GET never writes prefs — persistence is save-driven only.
+- Writes happen **before** in-memory publish and only for successful POSTs —
+  failed/rolled-back ops never persist wrong flags (FR07/FR10).
+- Obsolete ids are dropped at hydration; the next successful save writes only
+  valid ids, pruning them durably.
+- App terminated mid-operation: only *completed* persist+publish cycles survive;
+  in-flight state is memory-only → next launch shows last committed truth.
+- GET/refresh never writes prefs — persistence is save-driven only.
+- No transactional/crash-proof guarantees beyond SharedPreferences: a process
+  kill between `setString` and memory publish could leave storage ahead of
+  memory for that one op — acceptable, self-consistent on next launch (storage
+  wins via hydration).
 
-## 5. Failure Handling & Recovery
+## 5. Failure Handling
 
-- Corrupt JSON in prefs → treat as empty set, log warning, continue (self-healing).
-- `SharedPreferences` plugin failure → `StorageFailure`; app remains usable.
-- Test isolation: `SharedPreferences.setMockInitialValues({})` per test; no real disk
-  state leaks between tests.
+- Corrupt JSON / wrong payload shape → `ParseFailure` at read (surfaced, not
+  self-healed silently).
+- Plugin I/O failure → `StorageFailure` on read or write.
+- Write returning `false` → `StorageFailure`.
+- Test isolation: `SharedPreferences.setMockInitialValues` per test; fake
+  `ReadStateStore` doubles for failure/concurrency injection.
 
-## 6. Verification Plan
+## 6. Verification
 
-Unit: schema round-trip, corrupt payload, obsolete ids, add/addAll idempotency.
-Integration: mark read → kill/restart app → flag still read; failed save (debug flag)
-→ restart → still unread; bulk read → restart → all read.
+Unit (Phase 08, all passing): schema round-trip, deterministic ordering,
+corrupt/malformed payloads, first-launch empty, obsolete-id reconciliation,
+save-before-publish ordering, storage-failure rollback of memory, API-failure
+no-write, concurrent-save serialization, cancellation boundary, simulated
+restart via fresh store/adapter. Device process-restart verification remains
+scheduled for Phase 13 integration tests.
+
+Phase 09 boundary note: the presentation layer (noticesProvider and below)
+never touches ReadStateStore or SharedPreferences directly — all read-state
+access flows through the mock adapter inside the repository chain. UI retry
+and refresh operate on domain state only; durable writes remain exclusively
+the adapter's persist-before-publish commit boundary.
