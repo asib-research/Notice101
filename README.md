@@ -8,6 +8,70 @@ locally, and fully reversible — including swipe-to-toggle with Undo.
 **Status: complete through Phase 14** — 209/209 automated tests passing,
 `flutter analyze` clean, verified end-to-end on a physical Android device.
 
+## Screenshot gallery
+
+All captures are genuine device screenshots (TECNO KF8, 720×1600, and
+tablet_api36 emulator for tablet shots).
+
+### Core features
+
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/01_notice_list.png" width="100%" alt="Notice list"><br><b>Notice list</b><br>Populated list with unread badge</td>
+<td width="33%"><img src="docs/screenshots/02_notice_expanded.png" width="100%" alt="Expanded notice"><br><b>Expanded notice</b><br>In-place expansion + attachment chip</td>
+<td width="33%"><img src="docs/screenshots/03_optimistic_read.png" width="100%" alt="Optimistic read"><br><b>Optimistic read</b><br>Unread count updates on open (5→4)</td>
+</tr>
+<tr>
+<td width="33%"><img src="docs/screenshots/04_rollback_retry.png" width="100%" alt="Rollback and retry"><br><b>Rollback + Retry</b><br>Deterministic save failure with snackbar</td>
+<td width="33%"></td>
+<td width="33%"></td>
+</tr>
+</table>
+
+### Loading, empty & error states
+
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/05_loading_skeleton.png" width="100%" alt="Loading skeleton"><br><b>Loading skeleton</b><br>Placeholders during the real 5s GET</td>
+<td width="33%"><img src="docs/screenshots/06_empty_state.png" width="100%" alt="Empty state"><br><b>Empty state</b><br>Debug empty-response mode</td>
+<td width="33%"><img src="docs/screenshots/07_error_state.png" width="100%" alt="Error state"><br><b>Error state</b><br>Offline error + Retry</td>
+</tr>
+<tr>
+<td width="33%"><img src="docs/screenshots/08_unread_caught_up.png" width="100%" alt="Caught up"><br><b>Caught up</b><br>"You're all caught up" state</td>
+<td width="33%"></td>
+<td width="33%"></td>
+</tr>
+</table>
+
+### Bonus features
+
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/09_category_filter_exams.png" width="100%" alt="Category filter"><br><b>Category filter</b><br>BF01 Exams chip (BF01)</td>
+<td width="33%"><img src="docs/screenshots/10_swipe_undo.png" width="100%" alt="Swipe and undo"><br><b>Swipe + Undo</b><br>BF02 bidirectional toggle</td>
+<td width="33%"><img src="docs/screenshots/15_attachment_chip.png" width="100%" alt="Attachment chip"><br><b>Attachment chip</b><br>BF03 validated link chip</td>
+</tr>
+</table>
+
+### Localization & themes
+
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/11_bangla_localization.png" width="100%" alt="Bangla localization"><br><b>বাংলা localization</b><br>Full Bangla UI</td>
+<td width="33%"><img src="docs/screenshots/12_dark_theme.png" width="100%" alt="Dark theme"><br><b>Dark theme</b><br>Dark theme list</td>
+<td width="33%"><img src="docs/screenshots/16_dark_loading_skeleton.png" width="100%" alt="Dark skeleton"><br><b>Dark skeleton</b><br>Skeleton placeholders in dark theme</td>
+</tr>
+</table>
+
+### Tablet layouts (emulator)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/13_tablet_portrait.png" width="100%" alt="Tablet portrait"><br><b>Tablet portrait</b><br>Responsive centered column</td>
+<td width="50%"><img src="docs/screenshots/14_tablet_landscape.png" width="100%" alt="Tablet landscape"><br><b>Tablet landscape</b><br>Landscape layout</td>
+</tr>
+</table>
+
 ## Features
 
 Core (FR01–FR19):
