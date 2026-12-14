@@ -32,5 +32,21 @@ void main() {
         expect(theme.extension<AppThemeExtension>(), isA<AppThemeExtension>());
       }
     });
+
+    test('AppThemeExtension copyWith overrides and preserves fields', () {
+      final ext = AppTheme.light().extension<AppThemeExtension>()!;
+      final copy = ext.copyWith(
+        cardBorder: const Color(0xFF123456),
+        mutedText: const Color(0xFF654321),
+      );
+      expect(copy.cardBorder, const Color(0xFF123456));
+      expect(copy.mutedText, const Color(0xFF654321));
+      expect(copy.accentText, ext.accentText);
+      expect(copy.skeletonBase, ext.skeletonBase);
+      expect(copy.errorSurface, ext.errorSurface);
+      final same = ext.copyWith();
+      expect(same.cardBorder, ext.cardBorder);
+      expect(same.accentSurface, ext.accentSurface);
+    });
   });
 }

@@ -1,5 +1,3 @@
-/// Single-select notice filter. Sealed so category filters (BF01) can be
-/// added later without changing call sites.
 sealed class NoticeFilter {
   const NoticeFilter();
 }

@@ -1,17 +1,11 @@
 import 'notice_category.dart';
 
-/// Optional display-only attachment metadata (Phase 12 BF03). Filenames are
-/// fictional — there is no download, viewer, or navigation. [type] is one of
-/// the wire values validated by the mapper (`pdf`, `image`, `doc`).
 class NoticeAttachment {
   const NoticeAttachment({required this.name, required this.type, this.url});
 
   final String name;
   final String type;
 
-  /// Optional fictional link target (BF03). Display-only metadata — never
-  /// fetched, opened, or navigated to; validated non-empty https URL when
-  /// present.
   final String? url;
 
   @override
@@ -25,12 +19,6 @@ class NoticeAttachment {
   int get hashCode => Object.hash(name, type, url);
 }
 
-/// Immutable notice entity. Pure Dart — no JSON, transport, or persistence
-/// concerns live here; those belong to the data layer.
-///
-/// [publishedAt] keeps the raw `HH:mm:ss` value from the dataset (time-only,
-/// no dates exist in the source). Formatting for display is a presentation
-/// concern.
 class Notice {
   const Notice({
     required this.id,
@@ -54,8 +42,6 @@ class Notice {
   final bool isRead;
   final NoticeAttachment? attachment;
 
-  /// Returns a copy with [isRead] applied. The only mutable-looking
-  /// transition allowed; everything else is set at construction.
   Notice copyWith({bool? isRead}) {
     return Notice(
       id: id,
@@ -69,9 +55,6 @@ class Notice {
       attachment: attachment,
     );
   }
-
-  /// Localized title/body selection is intentionally NOT here — locale is a
-  /// presentation concern. Callers pick the field pair they need.
 
   @override
   bool operator ==(Object other) {

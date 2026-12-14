@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Canonical filter chip — selected = accent-surface fill + primary border +
-/// accent text (accessible teal styling); unselected = neutral outlined.
-/// Styling lives in `ChipTheme`; this widget only expresses intent.
 class AppFilterChip extends StatelessWidget {
   const AppFilterChip({
     super.key,
@@ -18,9 +15,6 @@ class AppFilterChip extends StatelessWidget {
   final ValueChanged<bool> onSelected;
   final Widget? avatar;
 
-  /// Optional composed screen-reader label. When provided it replaces the
-  /// chip's default semantics node (button + selected + label) so callers
-  /// can announce extra state such as an unread count.
   final String? semanticLabel;
 
   @override

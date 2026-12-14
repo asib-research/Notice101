@@ -5,7 +5,6 @@ import 'notice_dto.dart';
 part 'api_responses.freezed.dart';
 part 'api_responses.g.dart';
 
-/// `GET /notices` (and `?filter=unread`) response body.
 @freezed
 abstract class NoticesResponseDto with _$NoticesResponseDto {
   const factory NoticesResponseDto({
@@ -17,7 +16,6 @@ abstract class NoticesResponseDto with _$NoticesResponseDto {
       _$NoticesResponseDtoFromJson(json);
 }
 
-/// `POST /notices/{id}/read` response body.
 @freezed
 abstract class NoticeReadResponseDto with _$NoticeReadResponseDto {
   const factory NoticeReadResponseDto({
@@ -29,7 +27,6 @@ abstract class NoticeReadResponseDto with _$NoticeReadResponseDto {
       _$NoticeReadResponseDtoFromJson(json);
 }
 
-/// `POST /notices/read-all` response body.
 @freezed
 abstract class NoticesReadAllResponseDto with _$NoticesReadAllResponseDto {
   const factory NoticesReadAllResponseDto({required int updated}) =

@@ -3,8 +3,6 @@ import '../../../../core/errors/result.dart';
 import '../entities/notice.dart';
 import '../repositories/notice_repository.dart';
 
-/// Marks one notice read. Rejects empty identifiers before hitting the
-/// repository; idempotent semantics are enforced by the repository contract.
 class MarkNoticeRead {
   const MarkNoticeRead(this._repository);
 

@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Centralized text styles. Sizes are project decisions (unspecified by brief);
-/// Bangla glyphs fall back to the platform font automatically.
 abstract final class AppTextTheme {
   static TextTheme build(Color onSurface, Color muted) {
     TextStyle style(

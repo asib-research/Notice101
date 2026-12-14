@@ -6,11 +6,6 @@ import '../../../../core/widgets/app_filter_chip.dart';
 import '../../domain/entities/notice_category.dart';
 import '../states/notice_filter.dart';
 
-/// All / Unread filter chips, the BF01 category chips, and optional trailing
-/// controls (header actions and the preferences menu). Everything lives in
-/// reflow-safe `Wrap`s so narrow screens and large text never overflow
-/// (Phase 11). The Unread chip announces its count through a composed
-/// semantic label; category chips are single-select with `null` = all.
 class NoticeFilterBar extends StatelessWidget {
   const NoticeFilterBar({
     super.key,

@@ -555,4 +555,40 @@ void main() {
       expect(find.text('schedule.pdf'), findsOneWidget);
     });
   });
+
+  group('NoticesUiState derived getters', () {
+    test('queues expose oldest entries; unreadCount derives from flags', () {
+      final state = NoticesUiState(
+        status: NoticesStatus.ready,
+        notices: [
+          fakeNotice('a', isRead: false),
+          fakeNotice('b', isRead: true),
+          fakeNotice('c', isRead: false),
+        ],
+        saveFailures: const [
+          SaveFailureInfo.individual('a'),
+          SaveFailureInfo.bulk(),
+        ],
+        undoTokens: const [
+          UndoInfo(
+            noticeId: 'a',
+            restoreIsRead: true,
+            expectedCurrent: false,
+            revision: 1,
+          ),
+        ],
+      );
+      expect(state.saveFailureQueue, hasLength(2));
+      expect(state.saveFailure, isA<SaveFailureInfo>());
+      expect(state.saveFailure!.isBulk, isFalse);
+      expect(state.undoToken!.noticeId, 'a');
+      expect(state.undoToken!.revision, 1);
+      expect(state.unreadCount, 2);
+      expect(state.hasCategoryNotices, isTrue);
+      const empty = NoticesUiState();
+      expect(empty.saveFailure, isNull);
+      expect(empty.undoToken, isNull);
+      expect(empty.unreadCount, 0);
+    });
+  });
 }

@@ -5,10 +5,6 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../domain/entities/notice.dart';
 import 'notice_attachment_chip.dart';
 
-/// Expanded in-place notice body plus BF02/BF03 affordances: the optional
-/// attachment chip and an accessible mark-read/unread button (the
-/// non-gesture alternative to swiping). Pure presentation — all state and
-/// mutations are owned by the notifier via [onToggleRead].
 class NoticeExpandedContent extends StatelessWidget {
   const NoticeExpandedContent({
     super.key,

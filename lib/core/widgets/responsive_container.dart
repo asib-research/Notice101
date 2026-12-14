@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_spacing.dart';
 
-/// Content is centered and capped on wide screens; padding adapts to width.
 class ResponsiveContainer extends StatelessWidget {
   const ResponsiveContainer({
     super.key,

@@ -5,9 +5,6 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 
-/// Five skeleton rows matching the notice-card layout (rounded square icon
-/// placeholder + two text lines). Honors reduced-motion preferences by
-/// rendering static placeholders instead of the pulse animation.
 class NoticeListSkeleton extends StatelessWidget {
   const NoticeListSkeleton({super.key, this.rowCount = 5});
 

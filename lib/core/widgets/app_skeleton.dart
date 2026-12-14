@@ -2,9 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Static placeholder box for skeleton rows. Stateless per the project's
-/// strict stateless-UI rule — the assessment requires skeleton placeholders,
-/// not a mandatory shimmer animation, so no AnimationController is owned.
 class AppSkeleton extends StatelessWidget {
   const AppSkeleton({
     super.key,

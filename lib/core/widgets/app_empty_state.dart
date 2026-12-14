@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/app_spacing.dart';
 import '../theme/app_theme.dart';
 
-/// Centered icon-circle + heading + supporting text (Empty & Caught-up states).
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
@@ -19,8 +18,6 @@ class AppEmptyState extends StatelessWidget {
   final String message;
   final Color? iconColor;
 
-  /// Optional call-to-action (e.g. filter-reset button) rendered under the
-  /// message. Localized label is the caller's responsibility.
   final Widget? action;
 
   @override

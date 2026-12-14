@@ -15,19 +15,11 @@ import '../widgets/notice_filter_bar.dart';
 import '../widgets/notice_list.dart';
 import '../widgets/notice_list_skeleton.dart';
 
-/// The single Notices screen — all six wireframe states plus caught-up are
-/// rendered here from [noticesProvider]; no business logic lives in widgets.
-///
-/// Strict stateless architecture: one-time UI effects (save-failure and
-/// refresh-error snackbars) are handled declaratively via [WidgetRef.listen]
-/// inside [build] — no widget-owned lifecycle or mutable state.
 class NoticesView extends ConsumerWidget {
   const NoticesView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Fires only when noticesProvider emits a NEW state — never during
-    // build, never on unrelated rebuilds, auto-disposed with the widget.
     ref.listen<NoticesUiState>(noticesProvider, (previous, next) {
       _presentSaveFailures(context, ref, previous, next);
       _presentLoadFailure(context, ref, previous, next);
@@ -75,11 +67,6 @@ class NoticesView extends ConsumerWidget {
     );
   }
 
-  /// Presents each newly queued save failure exactly once. Entries already
-  /// present in [previous] are skipped, so unrelated rebuilds can't repeat
-  /// effects; each snackbar captures its own [SaveFailureInfo] for Retry.
-  /// Presented entries are consumed immediately — ScaffoldMessenger
-  /// serializes the snackbars itself, preserving FIFO order.
   void _presentSaveFailures(
     BuildContext context,
     WidgetRef ref,
@@ -109,10 +96,6 @@ class NoticesView extends ConsumerWidget {
     }
   }
 
-  /// BF02: presents each newly queued undo offer exactly once — same
-  /// identity-diff + consume pattern as save failures. The snackbar's Undo
-  /// action captures its own [UndoInfo]; stale tokens no-op inside the
-  /// notifier (expectedCurrent check).
   void _presentUndoOffers(
     BuildContext context,
     WidgetRef ref,
@@ -143,9 +126,6 @@ class NoticesView extends ConsumerWidget {
     }
   }
 
-  /// Surfaces a refresh/load failure on ready state exactly once per failure
-  /// instance — identical re-emissions from unrelated state changes are
-  /// skipped; a new failure instance (e.g. after Retry) presents again.
   void _presentLoadFailure(
     BuildContext context,
     WidgetRef ref,
@@ -194,8 +174,6 @@ class NoticesView extends ConsumerWidget {
       );
     }
     if (state.visibleNotices.isEmpty) {
-      // BF01: distinguish category-empty, category-unread-empty and the
-      // global caught-up state; each offers a localized reset action.
       if (!state.hasCategoryNotices) {
         return _refreshable(
           AppEmptyState(
@@ -222,8 +200,7 @@ class NoticesView extends ConsumerWidget {
           ),
         );
       }
-      // Global caught-up: Unread filter, zero unread anywhere, no retained
-      // expanded card.
+
       return _refreshable(
         AppEmptyState(
           icon: Icons.done_all,
@@ -232,7 +209,7 @@ class NoticesView extends ConsumerWidget {
         ),
       );
     }
-    // NoticeList is itself the scrollable — no wrapper needed.
+
     return NoticeList(
       notices: state.visibleNotices,
       expandedIds: state.expandedIds,
@@ -241,8 +218,6 @@ class NoticesView extends ConsumerWidget {
     );
   }
 
-  /// Keeps pull-to-refresh working for empty/caught-up/error surfaces and
-  /// for lists too short to overflow the viewport.
   Widget _refreshable(Widget child) {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(

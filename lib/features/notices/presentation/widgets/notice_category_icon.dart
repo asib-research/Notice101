@@ -4,7 +4,6 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/notice_category.dart';
 
-/// Pale-teal rounded-square category badge shown on each notice card.
 class NoticeCategoryIcon extends StatelessWidget {
   const NoticeCategoryIcon({
     super.key,

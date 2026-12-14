@@ -1,6 +1,5 @@
 import 'failures.dart';
 
-/// Minimal Result type — avoids pulling in an either/fpdart dependency (YAGNI).
 sealed class Result<T> {
   const Result();
 

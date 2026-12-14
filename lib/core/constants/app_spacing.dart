@@ -1,5 +1,3 @@
-/// 4pt-grid spacing, radii, icon sizes, and layout constraints.
-/// All widget spacing/sizing must reference these tokens — no raw literals.
 abstract final class AppSpace {
   static const double xxs = 4;
   static const double xs = 8;
@@ -24,12 +22,9 @@ abstract final class AppIconSizes {
 }
 
 abstract final class AppLayout {
-  /// Content is centered and capped at this width on tablets/landscape.
   static const double maxContentWidth = 680;
 
-  /// Horizontal screen padding on compact widths.
   static const double screenPadding = AppSpace.md;
 
-  /// Vertical gap between stacked notice cards.
   static const double cardGap = AppSpace.sm;
 }

@@ -2,9 +2,6 @@ import '../../domain/entities/notice.dart';
 import '../../domain/entities/notice_category.dart';
 import '../models/notice_dto.dart';
 
-/// Canonical DTO → domain mapping. All wire-format concerns (field names,
-/// category strings, timestamp validation) are resolved here; malformed data
-/// throws [FormatException] which the repository maps to [ParseFailure].
 abstract final class NoticeMapper {
   static final RegExp _timePattern = RegExp(
     r'^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$',
@@ -25,7 +22,6 @@ abstract final class NoticeMapper {
     );
   }
 
-  /// Maps a collection, additionally enforcing unique ids across the list.
   static List<Notice> toDomainList(List<NoticeDto> dtos) {
     final seen = <String>{};
     return [
@@ -44,12 +40,6 @@ abstract final class NoticeMapper {
     throw FormatException('unsupported notice category: $raw');
   }
 
-  /// BF03: parses optional attachment metadata. Invalid or malformed
-  /// attachment payloads degrade to `null` (no chip) rather than failing the
-  /// whole notice — the chip renders only when metadata is fully valid.
-  /// Wire schema: `{"name": "file.pdf", "type": "pdf"|"image"|"doc",
-  /// "url": "https://…"?}`. [url] is optional fictional link metadata —
-  /// display-only, never requested.
   static NoticeAttachment? _attachment(NoticeDto dto) {
     final raw = dto.attachment;
     if (raw is! Map) return null;

@@ -8,15 +8,6 @@ import '../datasources/mock_http_adapter.dart';
 import '../datasources/notices_api_data_source.dart';
 import '../mappers/notice_mapper.dart';
 
-/// [NoticeRepository] backed by the local mock API.
-///
-/// - All transport goes through [NoticesApiDataSource] → Dio →
-///   [MockHttpAdapter]. No real network exists.
-/// - Read flags are authoritative in the adapter's memory (Phase 07: they do
-///   NOT survive restart — SharedPreferences hydration lands in Phase 08 via
-///   the `initialReadIds` constructor seam already present).
-/// - `markNoticeRead` resolves the returned domain [Notice] from the adapter's
-///   existing dataset via [MockHttpAdapter.noticeById] — no extra GET.
 class NoticeRepositoryImpl implements NoticeRepository {
   NoticeRepositoryImpl({
     required NoticesApiDataSource api,

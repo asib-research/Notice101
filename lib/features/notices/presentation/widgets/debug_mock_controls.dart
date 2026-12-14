@@ -6,9 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/providers/debug_flags_provider.dart';
 import '../../../../core/debug/mock_debug_controls.dart';
 
-/// Debug-build-only entry point for the deterministic mock controls. Hidden
-/// entirely in release builds; opens a small bottom sheet bound to the same
-/// [MockDebugControls] instance the repository's mock adapter uses.
 class DebugMockControlsButton extends ConsumerWidget {
   const DebugMockControlsButton({super.key});
 
@@ -31,8 +28,6 @@ class DebugMockControlsButton extends ConsumerWidget {
 class _DebugControlsSheet extends ConsumerWidget {
   const _DebugControlsSheet();
 
-  /// Mutates the shared controls object, then bumps the revision provider so
-  /// this stateless sheet rebuilds its indicators — no widget-local state.
   void _mutate(WidgetRef ref, void Function(MockDebugControls) change) {
     change(ref.read(mockDebugControlsProvider));
     ref.read(debugControlsRevisionProvider.notifier).bump();
@@ -40,8 +35,6 @@ class _DebugControlsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Subscribe to flag mutations; controls themselves are plain mutable
-    // flags owned by the provider, not reactive state.
     ref.watch(debugControlsRevisionProvider);
     final controls = ref.read(mockDebugControlsProvider);
     return SafeArea(

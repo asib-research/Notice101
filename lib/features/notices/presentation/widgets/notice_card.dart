@@ -7,9 +7,6 @@ import '../../domain/entities/notice.dart';
 import 'notice_category_icon.dart';
 import 'notice_expanded_content.dart';
 
-/// Single notice row: category badge, localized title, time • category
-/// metadata, teal "New" marker for unread, subdued treatment for read, and
-/// in-place expansion. Tapping is delegated — all state lives in the notifier.
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -23,8 +20,6 @@ class NoticeCard extends StatelessWidget {
   final bool expanded;
   final VoidCallback onTap;
 
-  /// BF02 accessible alternative to the swipe gesture — toggles read status
-  /// through the same notifier path.
   final VoidCallback onToggleRead;
 
   String _title(BuildContext context) =>
@@ -36,8 +31,6 @@ class NoticeCard extends StatelessWidget {
   String _categoryLabel(BuildContext context) =>
       'notices.category.${notice.category.id}'.tr();
 
-  /// HH:mm:ss → locale-aware time via MaterialLocalizations (no intl needed).
-  /// Invalid input hides the time rather than crashing (approved strategy).
   String _time(BuildContext context) {
     try {
       final parts = notice.publishedAt.split(':');

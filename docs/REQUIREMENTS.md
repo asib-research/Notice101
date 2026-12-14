@@ -114,26 +114,26 @@ AI_USAGE_LOG.md · screenshots of every state on one phone · 30s recording.
 
 | Req | Source | Priority | Planned implementation | Verification | Status |
 |-----|--------|----------|------------------------|--------------|--------|
-| FR01 | Brief p.3 | Must | features/notices/data: Dio + mock adapter/interceptor, repository | Unit + widget tests | Done (Phases 07–10; device/integration pending Phase 13) |
+| FR01 | Brief p.3 | Must | features/notices/data: Dio + mock adapter/interceptor, repository | Unit + widget tests | Done (Phases 07–13: data + device e2e via real provider chain) |
 | FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
-| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Done (Phase 10 widget + Phase 13 device e2e) |
+| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Done (Phase 10 widget + Phase 16 physical pull-to-refresh verified via adb swipe) |
 | FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
 | FR05 | Brief p.2 | Must | Optimistic notifier update before save | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
 | FR06 | Brief p.3 | Must | Bulk optimistic update | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
 | FR07 | Brief p.2–3 | Must | Snapshot/rollback per affected IDs | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
 | FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
 | FR09 | Brief p.3 | Must | Pending-op set, guards in notifier | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
-| FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Done (Phase 08 + Phase 13 device process-restart e2e) |
+| FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Done (Phase 08 + Phase 13 in-process + Phase 16 cold-process force-stop/relaunch verified on TECNO KF8) |
 | FR11 | Brief p.2 | Must | Skeleton list during initial load (~5s) | Widget + integration | Done (Phase 10 widget + Phase 13 device ~8s initial load incl. 5s mock) |
 | FR12 | Brief p.2 | Must | AppEmptyState | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
-| FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Done (Phase 10 widget + Phase 13 device e2e) |
+| FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Done (Phase 10 widget + Phase 16 device radio-off→error→Retry verified) |
 | FR14 | Brief p.2 | Must | Unread-filter empty variant | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
 | FR15 | Brief p.3 | Must | DebugFlags (failNextLoad/failNextSave/empty) | Unit tests | Done (Phase 10 — debug-only controls sheet wired to same MockDebugControls instance) |
 | FR16 | Brief p.3 | Must | assets/data/notices.json (12 records) | Data validation test | Done (Phase 07) |
 | FR17 | Brief p.3 | Must | easy_localization en/bn assets | Widget tests | Done (Phase 11 + Phase 13 device Bangla/English switch) |
 | FR18 | Brief p.3 | Must | ThemeData light/dark token sets | Widget tests | Done (Phase 10 widget + Phase 11 tokens; visual pass pending Phase 16) |
 | FR19 | Brief p.3 | Must | Architecture per MP §5–6 | Analyze + review | Done (Phase 10-13: zero stateful violations, analyze clean, architecture gate passed) |
-| BF01–03 | Brief p.3 | Optional | Post-core, prioritized BF01 | — | Done (Phase 12 impl + Phase 13 device e2e: category filter, swipe+undo, attachment chip) |
+| BF01–03 | Brief p.3 | Optional | Post-core, prioritized BF01 | — | Done (Phase 12 impl + Phase 13/16 device e2e; TalkBack activation verified, feel/speech-quality subjective) |
 
 Official requirements are preserved verbatim above; §6 ACs and the "Planned implementation"
 column are internal engineering targets, not assessment text.

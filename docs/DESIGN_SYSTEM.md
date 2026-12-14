@@ -15,7 +15,7 @@ Everything under "Proposed tokens" is an internal design decision, not an offici
 | Error | `#E5484D` | Error-state icon/details |
 
 Dark theme: derive via `ColorScheme.fromSeed`/manual tokens keeping teal identity;
-exact dark values are a proposed decision pending Phase 11.
+exact dark values were finalized in Phase 11 and remain subject to Phase 16 visual review.
 
 ## 2. Screen States (one screen, six visual states)
 

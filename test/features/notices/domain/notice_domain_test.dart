@@ -228,4 +228,34 @@ void main() {
       expect(repo.notices.single.isRead, isFalse);
     });
   });
+
+  group('Phase 14 coverage helpers', () {
+    test('NoticeAttachment equality and hashCode', () {
+      const a = NoticeAttachment(name: 'a.pdf', type: 'pdf', url: 'https://x');
+      const b = NoticeAttachment(name: 'a.pdf', type: 'pdf', url: 'https://x');
+      const c = NoticeAttachment(name: 'b.pdf', type: 'pdf', url: 'https://x');
+      expect(a, equals(b));
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(equals(c)));
+      expect(a.toString(), contains('NoticeAttachment'));
+    });
+
+    test('Result helpers: valueOrNull/failureOrNull on both variants', () {
+      const ok = Success<int>(42);
+      const bad = FailureResult<int>(NetworkFailure());
+      expect(ok.valueOrNull, 42);
+      expect(ok.failureOrNull, isNull);
+      expect(bad.valueOrNull, isNull);
+      expect(bad.failureOrNull, isA<NetworkFailure>());
+    });
+
+    test('Failure.isRetryable: only ParseFailure is non-retryable', () {
+      expect(const NetworkFailure().isRetryable, isTrue);
+      expect(const ServerFailure().isRetryable, isTrue);
+      expect(const StorageFailure().isRetryable, isTrue);
+      expect(const ValidationFailure().isRetryable, isTrue);
+      expect(const UnknownFailure().isRetryable, isTrue);
+      expect(const ParseFailure().isRetryable, isFalse);
+    });
+  });
 }

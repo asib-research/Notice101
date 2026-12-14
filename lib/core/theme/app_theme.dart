@@ -4,7 +4,6 @@ import '../constants/app_spacing.dart';
 import 'app_colors.dart';
 import 'app_text_theme.dart';
 
-/// Builds the app's light and dark [ThemeData] from centralized tokens.
 abstract final class AppTheme {
   static ThemeData light() => _build(
     brightness: Brightness.light,
@@ -83,9 +82,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         side: BorderSide(color: colorScheme.outline),
-        // Selected = accent-surface fill + primary border + accent text:
-        // filled-primary with any text color fails WCAG AA (≈3.7:1 max),
-        // so teal identity is carried by surface/border/text tokens.
+
         selectedColor: accentSurface,
         labelStyle: textTheme.labelLarge?.copyWith(
           color: colorScheme.onSurface,
@@ -124,8 +121,6 @@ abstract final class AppTheme {
   }
 }
 
-/// Semantic colors that don't map onto [ColorScheme] (skeletons, card borders,
-/// accent surfaces). Access via `Theme.of(context).extension<AppThemeExtension>()`.
 @immutable
 class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   const AppThemeExtension({
@@ -142,9 +137,6 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   final Color mutedText;
   final Color accentSurface;
 
-  /// Teal text/icon accent that meets WCAG AA on this theme's surfaces —
-  /// the brand [AppColors.primary] alone only reaches ≈3.7:1 on light and
-  /// ≈3.0:1 on dark accent surfaces.
   final Color accentText;
   final Color skeletonBase;
   final Color skeletonHighlight;

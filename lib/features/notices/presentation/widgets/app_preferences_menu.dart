@@ -4,11 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/providers/theme_mode_provider.dart';
 
-/// Compact preferences menu: language (EN/BN via EasyLocalization) and
-/// theme mode (system/light/dark via [appThemeModeProvider]).
-///
-/// Lives inside the filter bar's `Wrap`, so narrow screens reflow instead
-/// of overflowing (Phase 11 responsive refinement).
 class AppPreferencesMenu extends ConsumerWidget {
   const AppPreferencesMenu({super.key});
 

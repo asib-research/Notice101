@@ -1,10 +1,10 @@
-# Requirements → Test Traceability (Phase 13)
+# Requirements → Test Traceability (Phase 13, updated Phase 14)
 
 Status legend: **Verified** = automated evidence incl. device where marked;
 **Pending-device** = implemented + unit/widget verified, device-level check
 manual; **Deferred** = intentionally out of scope for this phase.
 
-Automated suite: 204 tests, all passing (`fvm flutter test`).
+Automated suite: 209 tests, all passing (Phase 14 coverage pass) (`fvm flutter test`).
 Device suite: TECNO KF8 Android 11 — `notices_e2e_test.dart` PASS,
 `restart_persistence_test.dart` PASS (2), `connectivity_subscription_test.dart` PASS.
 

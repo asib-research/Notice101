@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/app_spacing.dart';
 import '../theme/app_theme.dart';
 
-/// Small count pill (unread badge). Text, not color-only, so it stays
-/// accessible; hidden when [count] is zero or less.
 class AppBadge extends StatelessWidget {
   const AppBadge({
     super.key,
@@ -16,7 +14,6 @@ class AppBadge extends StatelessWidget {
   final int count;
   final String? label;
 
-  /// Optional screen-reader label replacing the bare count (e.g. "5 unread").
   final String? semanticLabel;
 
   @override

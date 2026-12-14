@@ -2,7 +2,6 @@ import '../../../../core/errors/result.dart';
 import '../entities/notice.dart';
 import '../repositories/notice_repository.dart';
 
-/// Fetches the notice list, optionally restricted to unread items.
 class GetNotices {
   const GetNotices(this._repository);
 

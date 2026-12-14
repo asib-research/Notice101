@@ -4,20 +4,14 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/notice_dto.dart';
 
-/// Loads and parses the bundled notice dataset (`assets/data/notices.json`).
-///
-/// The asset is read-only — read state is never written back to it.
 abstract final class NoticesDataset {
   static const assetPath = 'assets/data/notices.json';
 
-  /// Loads the dataset from the asset bundle (app runtime).
   static Future<List<NoticeDto>> load() async {
     final raw = await rootBundle.loadString(assetPath);
     return parse(raw);
   }
 
-  /// Parses raw JSON into DTOs. Pure — usable in unit tests without a
-  /// Flutter binding. Throws [FormatException] on malformed structure.
   static List<NoticeDto> parse(String raw) {
     final Object? decoded;
     try {

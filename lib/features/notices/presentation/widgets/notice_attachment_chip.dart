@@ -5,9 +5,6 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/notice.dart';
 
-/// BF03 display-only attachment chip. Rendered only when the notice carries
-/// valid attachment metadata; never tappable — no download, viewer, or
-/// navigation exists for it. Theme-driven colors, accessible semantic label.
 class NoticeAttachmentChip extends StatelessWidget {
   const NoticeAttachmentChip({super.key, required this.attachment});
 

@@ -27,8 +27,12 @@ fvm flutter test integration_test/connectivity_subscription_test.dart -d 0666225
 - Exclusions for the "non-generated" figure: `*.g.dart`, `*.freezed.dart`,
   `*.gr.dart` (build_runner output — never hand-edited, excluded from the
   quality target). No source exclusions, no weakened tests.
-- Phase 13 result: **204 tests, all passing**; raw line coverage **93.1%**
-  (1322/1420); non-generated application line coverage **94.8%** (1161/1225).
+- Phase 13 result: 204 tests, raw 93.1% / non-gen 94.8%.
+  Phase 14 result: **209 tests, all passing**; raw line coverage **94.2%**
+  (1336/1419); non-generated application line coverage **96.0%** (1175/1224)
+  — the 95% internal target is met via 5 focused helper tests (theme
+  copyWith, entity equality/hashCode, Result/Failure helpers, state
+  getters); no production changes or padding.
 - Remaining uncovered lines are concentrated in: the `isOnline` probe
   (device-only path, verified on TECNO KF8), debug-controls widget branches,
   trivial `toString`/copyWith/error-message branches, and a few dark-theme
@@ -123,3 +127,38 @@ real `fetchNotices()` returns 12 notices on device (defect #1 regression).
 - Exactly one route; exactly 12 bilingual notices; original five starter
   records preserved; no real backend/external requests; no new
   dependencies; no APK/AAB builds; no git operations.
+
+## 9. Phase 16 — Device Media & Manual Verification (TECNO KF8 + tablet_api36)
+
+All interactions driven via adb on real installs of the debug APK
+(`debugShowCheckedModeBanner: false` — banner absent in all captures).
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Cold-process restart persistence | PASS | `am force-stop` + relaunch: committed read state restored (unread 2→2); a save failed mid-flight (failNextSave, no Retry) did NOT persist — "Live class recording" stayed Read, count stayed 1. |
+| Radio-off offline → error → Retry | PASS | `svc wifi disable` + `svc data disable` → cold launch → "Couldn't load notices / Check your connection and try again. / Retry" → radios re-enabled → Retry → list loaded (state intact). Equivalent to airplane mode; literal airplane-mode tile toggle not used. |
+| Physical pull-to-refresh | PASS | Real `input swipe` drag triggered RefreshIndicator twice (empty-state and restore flows). |
+| TalkBack | PARTIAL | Enabled via secure settings; double-tap activated card expansion and the "Mark as read/unread" accessible alternative (state toggled + Undo offered); swipe gesture also produced a mutation; composed semantics labels confirmed in the UI hierarchy. Speech output quality not audio-verified — subjective/manual. |
+| Swipe/Undo/Retry feel | PARTIAL | Real swipe gestures verified functionally (read↔unread, Undo restore, Retry success). "Feel" is subjective — manual judgment pending. |
+| EN/BN + themes | PASS | Full বাংলা UI verified via semantics dump (titles, chips, categories, Bangla digits); dark theme pixel-verified (#0F2530 background); system default restored. |
+| Tablet responsive | PASS | tablet_api36 emulator (2560x1600): portrait (ROTATION_90) + landscape captures; centered column, no overflow in semantics tree. |
+| DEBUG banner absent | PASS | `debugShowCheckedModeBanner: false` in MaterialApp.router; config-level guarantee across locales/themes. |
+| Wireframe visual fidelity | PENDING | Screenshots captured (docs/screenshots/) but pixel-level comparison against the brief wireframes requires human review — automated image inspection unavailable. |
+
+Media (recaptured Phase 17-corrective; video edited Phase 17-final
++ focused-clip rebuild):
+`docs/screenshots/01–16*.png` (720x1600 phone, 1600x2560/2560x1600
+tablet — 16 includes attachment chip + dark-theme skeleton),
+`docs/recordings/notice_101_demo.mp4` (~30.7s, 0.62MB, H.264,
+720x1600 — edited cut assembled from focused TECNO KF8 clips:
+selective trims + per-segment speed-up 1–3x, genuine footage only),
+`docs/recordings/notice_101_full_demo.mp4` (~853s, 64.6MB —
+original 174.9s capture + appended focused clips covering
+fail-save/rollback/Retry, mark-all/bulk failure, caught-up,
+empty/error/recovery, pull-to-refresh, persistence, Bangla, dark
+theme). The 30s cut prioritizes mandatory beats; pull-to-refresh,
+restart persistence, system-theme option, deterministic controls,
+category filter and dedicated Undo are in the full-length demo +
+tests + screenshots. Device state restored afterwards
+(radios on, TalkBack off, theme=system, language=English, debug
+flags normal).

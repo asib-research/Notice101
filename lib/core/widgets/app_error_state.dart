@@ -5,7 +5,6 @@ import '../constants/app_spacing.dart';
 import '../theme/app_theme.dart';
 import 'app_button.dart';
 
-/// Centered warning state with recovery guidance and Retry (Error state).
 class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
