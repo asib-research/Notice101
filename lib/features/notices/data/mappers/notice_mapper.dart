@@ -21,6 +21,7 @@ abstract final class NoticeMapper {
       bodyBn: dto.bodyBn,
       publishedAt: dto.publishedAt,
       isRead: dto.isRead,
+      attachment: _attachment(dto),
     );
   }
 
@@ -42,6 +43,30 @@ abstract final class NoticeMapper {
     }
     throw FormatException('unsupported notice category: $raw');
   }
+
+  /// BF03: parses optional attachment metadata. Invalid or malformed
+  /// attachment payloads degrade to `null` (no chip) rather than failing the
+  /// whole notice — the chip renders only when metadata is fully valid.
+  /// Wire schema: `{"name": "file.pdf", "type": "pdf"|"image"|"doc",
+  /// "url": "https://…"?}`. [url] is optional fictional link metadata —
+  /// display-only, never requested.
+  static NoticeAttachment? _attachment(NoticeDto dto) {
+    final raw = dto.attachment;
+    if (raw is! Map) return null;
+    final name = raw['name'];
+    final type = raw['type'];
+    final url = raw['url'];
+    if (name is! String ||
+        name.trim().isEmpty ||
+        type is! String ||
+        !_attachmentTypes.contains(type) ||
+        (url != null && (url is! String || !url.startsWith('https://')))) {
+      return null;
+    }
+    return NoticeAttachment(name: name, type: type, url: url as String?);
+  }
+
+  static const _attachmentTypes = {'pdf', 'image', 'doc'};
 
   static void _validate(NoticeDto dto) {
     if (dto.id.trim().isEmpty) {

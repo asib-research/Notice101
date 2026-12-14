@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_empty_state.dart';
 import '../../../../core/widgets/app_error_state.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/responsive_container.dart';
+import '../states/notice_filter.dart';
 import '../states/notices_state.dart';
 import '../viewmodels/notices_notifier.dart';
 import '../widgets/app_preferences_menu.dart';
@@ -30,6 +31,7 @@ class NoticesView extends ConsumerWidget {
     ref.listen<NoticesUiState>(noticesProvider, (previous, next) {
       _presentSaveFailures(context, ref, previous, next);
       _presentLoadFailure(context, ref, previous, next);
+      _presentUndoOffers(context, ref, previous, next);
     });
 
     final state = ref.watch(noticesProvider);
@@ -51,6 +53,8 @@ class NoticesView extends ConsumerWidget {
                 filter: state.filter,
                 unreadCount: state.unreadCount,
                 onChanged: notifier.setFilter,
+                selectedCategory: state.selectedCategory,
+                onCategoryChanged: notifier.setCategory,
                 trailing: [
                   const DebugMockControlsButton(),
                   TextButton(
@@ -93,13 +97,49 @@ class NoticesView extends ConsumerWidget {
         context,
         message: info.isBulk
             ? 'notices.saveError.bulk'.tr()
-            : 'notices.saveError.individual'.tr(),
+            : info.targetIsRead
+            ? 'notices.saveError.individual'.tr()
+            : 'notices.saveError.unread'.tr(),
         onRetry: () => ref.read(noticesProvider.notifier).retrySave(info),
       );
     }
     final notifier = ref.read(noticesProvider.notifier);
     for (var i = 0; i < presented; i++) {
       notifier.consumeSaveFailure();
+    }
+  }
+
+  /// BF02: presents each newly queued undo offer exactly once — same
+  /// identity-diff + consume pattern as save failures. The snackbar's Undo
+  /// action captures its own [UndoInfo]; stale tokens no-op inside the
+  /// notifier (expectedCurrent check).
+  void _presentUndoOffers(
+    BuildContext context,
+    WidgetRef ref,
+    NoticesUiState? previous,
+    NoticesUiState next,
+  ) {
+    final queue = next.undoTokens;
+    if (queue.isEmpty) return;
+    final prev = previous?.undoTokens ?? const <UndoInfo>[];
+    var presented = 0;
+    for (final token in queue) {
+      if (prev.any((p) => identical(p, token))) continue;
+      presented++;
+      final markedRead = token.expectedCurrent;
+      AppSnackbar.show(
+        context,
+        message: markedRead
+            ? 'notices.undo.markedRead'.tr()
+            : 'notices.undo.markedUnread'.tr(),
+        actionLabel: 'common.undo'.tr(),
+        onAction: () =>
+            ref.read(noticesProvider.notifier).undoReadToggle(token),
+      );
+    }
+    final notifier = ref.read(noticesProvider.notifier);
+    for (var i = 0; i < presented; i++) {
+      notifier.consumeUndoToken();
     }
   }
 
@@ -154,8 +194,36 @@ class NoticesView extends ConsumerWidget {
       );
     }
     if (state.visibleNotices.isEmpty) {
-      // Only reachable under the Unread filter with zero unread and no
-      // temporarily retained expanded card — i.e. caught up.
+      // BF01: distinguish category-empty, category-unread-empty and the
+      // global caught-up state; each offers a localized reset action.
+      if (!state.hasCategoryNotices) {
+        return _refreshable(
+          AppEmptyState(
+            icon: Icons.filter_list_off_outlined,
+            title: 'notices.categoryEmpty.title'.tr(),
+            message: 'notices.categoryEmpty.message'.tr(),
+            action: TextButton(
+              onPressed: () => notifier.setCategory(null),
+              child: Text('notices.resetCategory'.tr()),
+            ),
+          ),
+        );
+      }
+      if (state.filter is FilterUnread && state.selectedCategory != null) {
+        return _refreshable(
+          AppEmptyState(
+            icon: Icons.done_all,
+            title: 'notices.categoryUnreadEmpty.title'.tr(),
+            message: 'notices.categoryUnreadEmpty.message'.tr(),
+            action: TextButton(
+              onPressed: () => notifier.setCategory(null),
+              child: Text('notices.resetCategory'.tr()),
+            ),
+          ),
+        );
+      }
+      // Global caught-up: Unread filter, zero unread anywhere, no retained
+      // expanded card.
       return _refreshable(
         AppEmptyState(
           icon: Icons.done_all,
@@ -169,6 +237,7 @@ class NoticesView extends ConsumerWidget {
       notices: state.visibleNotices,
       expandedIds: state.expandedIds,
       onToggle: notifier.toggleExpanded,
+      onToggleRead: notifier.toggleReadStatus,
     );
   }
 

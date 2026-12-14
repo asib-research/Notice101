@@ -97,3 +97,24 @@ never touches ReadStateStore or SharedPreferences directly — all read-state
 access flows through the mock adapter inside the repository chain. UI retry
 and refresh operate on domain state only; durable writes remain exclusively
 the adapter's persist-before-publish commit boundary.
+
+
+## 7. Phase 12 — bidirectional read state (BF02)
+
+Schema is UNCHANGED (`notice_101.read_ids.v1` → `{"read_ids": [...]}`)
+but semantics are now precise: the persisted set is the COMPLETE
+effective read-id set — an absent id means unread (never-read OR
+explicitly un-read). This makes un-read of originally-read notices and
+Undo persistence work across restarts.
+
+- `readReadIds` now returns `Success(null)` when the key is entirely
+  missing — distinct from `Success({})` (intentionally empty =
+  everything unread). Missing ⇒ dataset `is_read` defaults; present ⇒
+  authoritative.
+- Migration: v1 payloads written by earlier phases already contain the
+  full effective set (every save wrote the complete `_readIds`), so
+  they load unchanged — zero transformation, verified by the updated
+  hydration test. Corrupt-payload => ParseFailure behavior unchanged.
+- Adapter seeding: new `persistedReadIds` constructor param is
+  authoritative when non-null; `initialReadIds` remains the additive
+  test seam used when no persisted state exists.

@@ -35,5 +35,18 @@
   "prefs.theme.light": "হালকা",
   "prefs.theme.dark": "গাঢ়",
   "notices.semantics.loading": "নোটিস লোড হচ্ছে",
-  "notices.semantics.unreadCount": "{count}টি অপঠিত নোটিস"
+  "notices.semantics.unreadCount": "{count}টি অপঠিত নোটিস",
+  "notices.filter.categoryAll": "সব বিভাগ",
+  "notices.categoryEmpty.title": "এই বিভাগে কোনো নোটিস নেই",
+  "notices.categoryEmpty.message": "অন্য বিভাগ বেছে নাও অথবা সব নোটিস দেখো।",
+  "notices.categoryUnreadEmpty.title": "এখানে কোনো অপঠিত নোটিস নেই",
+  "notices.categoryUnreadEmpty.message": "এই বিভাগের সব নোটিস পড়া হয়ে গেছে।",
+  "notices.resetCategory": "সব বিভাগ দেখাও",
+  "notices.action.markRead": "পঠিত হিসেবে চিহ্নিত করো",
+  "notices.action.markUnread": "অপঠিত হিসেবে চিহ্নিত করো",
+  "notices.undo.markedRead": "পঠিত হিসেবে চিহ্নিত হয়েছে",
+  "notices.undo.markedUnread": "অপঠিত হিসেবে চিহ্নিত হয়েছে",
+  "notices.saveError.unread": "নোটিসটি অপঠিত হিসেবে চিহ্নিত করা যায়নি",
+  "notices.attachment.label": "সংযুক্তি",
+  "common.undo": "পূর্বাবস্থায় ফেরাও"
 }

@@ -190,7 +190,7 @@ final class MockHttpAdapterProvider
   }
 }
 
-String _$mockHttpAdapterHash() => r'df4a682aab88a38b867f9e9e7c9040ab77765240';
+String _$mockHttpAdapterHash() => r'efc62f6947d859d94ae2ad74bade53b618e01c2a';
 
 /// Dio client bound to the mock adapter. baseUrl is a placeholder — the
 /// adapter answers in-process; no real network exists.

@@ -11,8 +11,11 @@ import '../models/notice_dto.dart';
 /// In-process Dio [HttpClientAdapter] that answers the four Notice 101 mock
 /// endpoints. No network is ever touched.
 ///
-/// - Authoritative read state lives in [_readIds], seeded from the dataset's
-///   own `is_read` flags plus [initialReadIds] (durable hydration, Phase 08).
+/// - Authoritative read state lives in [_readIds]. When [persistedReadIds]
+///   is provided it is the COMPLETE effective read set (Phase 12 BF02 —
+///   bidirectional read/unread, so absence means unread); otherwise the set
+///   is seeded from the dataset's own `is_read` flags plus [initialReadIds]
+///   (additive test/hydration seam, Phase 08).
 /// - When a [ReadStateStore] is injected, every successful POST first persists
 ///   the candidate read-id set, then publishes it to memory — a storage
 ///   failure produces an HTTP 500 `storage_failure` and leaves memory
@@ -26,6 +29,7 @@ class MockHttpAdapter implements HttpClientAdapter {
   MockHttpAdapter({
     required List<NoticeDto> notices,
     Set<String> initialReadIds = const {},
+    Set<String>? persistedReadIds,
     ReadStateStore? store,
     this.getDelay = const Duration(seconds: 5),
     this.postDelay = const Duration(milliseconds: 500),
@@ -33,11 +37,14 @@ class MockHttpAdapter implements HttpClientAdapter {
     FutureOr<bool> Function()? isOnline,
     MockDebugControls? debugControls,
   }) : _notices = List.unmodifiable(notices),
-       _readIds = <String>{
-         for (final n in notices)
-           if (n.isRead) n.id,
-         ...initialReadIds,
-       },
+       _readIds = persistedReadIds != null
+           ? <String>{...persistedReadIds}
+           : <String>{
+               for (final n in notices)
+                 if (n.isRead) n.id,
+               ...initialReadIds,
+             },
+       _persistedSeed = persistedReadIds != null,
        // ignore: prefer_initializing_formals
        _store = store,
        _clock = clock ?? DateTime.now,
@@ -48,6 +55,7 @@ class MockHttpAdapter implements HttpClientAdapter {
 
   final List<NoticeDto> _notices;
   final Set<String> _readIds;
+  final bool _persistedSeed;
   final ReadStateStore? _store;
   Future<void> _mutationQueue = Future<void>.value();
   final DateTime Function() _clock;
@@ -65,6 +73,10 @@ class MockHttpAdapter implements HttpClientAdapter {
   /// Currently committed read ids (unmodifiable view) — for tests and
   /// hydration verification.
   Set<String> get committedReadIds => Set.unmodifiable(_readIds);
+
+  /// Test/inspection hook: whether the adapter was seeded from an
+  /// authoritative persisted set (vs dataset defaults).
+  bool get hasPersistedSeed => _persistedSeed;
 
   /// Looks up a notice with its *current* effective read state. Used by the
   /// repository to resolve the domain entity after a successful POST without
@@ -184,6 +196,19 @@ class MockHttpAdapter implements HttpClientAdapter {
           _publish(candidate);
           return _jsonBody({'id': id, 'is_read': true});
         });
+      case _MockRouteKind.markUnread:
+        return _serialized(() async {
+          final id = route.param!;
+          final exists = _notices.any((n) => n.id == id);
+          if (!exists) {
+            return _jsonBody({'error': 'unknown_notice', 'id': id}, 404);
+          }
+          final candidate = {..._readIds}..remove(id);
+          final failure = await _persist(candidate);
+          if (failure != null) return failure;
+          _publish(candidate);
+          return _jsonBody({'id': id, 'is_read': false});
+        });
       case _MockRouteKind.markAllRead:
         return _serialized(() async {
           final updated = _notices.where((n) => !_isRead(n)).length;
@@ -237,18 +262,23 @@ class MockHttpAdapter implements HttpClientAdapter {
           segments[1] == 'read-all') {
         return const _MockRoute(_MockRouteKind.markAllRead);
       }
-      // /notices/{id}/read
+      // /notices/{id}/read and /notices/{id}/unread (BF02 bonus endpoint)
       if (segments.length == 3 &&
           segments[0] == 'notices' &&
-          segments[2] == 'read') {
-        return _MockRoute(_MockRouteKind.markRead, param: segments[1]);
+          (segments[2] == 'read' || segments[2] == 'unread')) {
+        return _MockRoute(
+          segments[2] == 'read'
+              ? _MockRouteKind.markRead
+              : _MockRouteKind.markUnread,
+          param: segments[1],
+        );
       }
     }
     return null;
   }
 }
 
-enum _MockRouteKind { getNotices, markRead, markAllRead }
+enum _MockRouteKind { getNotices, markRead, markUnread, markAllRead }
 
 class _MockRoute {
   const _MockRoute(this.kind, {this.param});

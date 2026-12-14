@@ -14,9 +14,12 @@ class NoticeBootstrap {
   /// Parsed dataset DTOs (never mutated at runtime).
   final List<NoticeDto> notices;
 
-  /// Persisted read ids intersected with valid dataset ids — pass as
-  /// `initialReadIds` when constructing the mock adapter.
-  final Set<String> readIds;
+  /// Persisted read ids intersected with valid dataset ids, or `null` when
+  /// storage held no read state at all (first launch / cleared data). Pass
+  /// as `persistedReadIds` when constructing the mock adapter — non-null is
+  /// authoritative (empty set = everything unread); null falls back to the
+  /// dataset `is_read` defaults.
+  final Set<String>? readIds;
 }
 
 /// Startup hydration (LOCAL_STORAGE.md §2):
@@ -24,7 +27,7 @@ class NoticeBootstrap {
 /// 2. Load persisted read ids.
 /// 3. Reconcile persisted ids against valid dataset ids (obsolete dropped).
 /// 4. Return state for adapter seeding — the caller constructs
-///    `MockHttpAdapter(initialReadIds: bootstrap.readIds, store: store, ...)`.
+///    `MockHttpAdapter(persistedReadIds: bootstrap.readIds, store: store, ...)`.
 ///
 /// Read flags already committed in storage are preserved across repeated
 /// initialization; dataset `is_read` flags are applied by the adapter itself.
@@ -59,7 +62,7 @@ Future<Result<NoticeBootstrap>> loadNoticeBootstrap({
       return Success(
         NoticeBootstrap(
           notices: dtos,
-          readIds: ids.where(validIds.contains).toSet(),
+          readIds: ids?.where(validIds.contains).toSet(),
         ),
       );
     },

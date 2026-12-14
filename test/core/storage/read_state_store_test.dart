@@ -18,9 +18,9 @@ void main() {
   });
 
   group('readReadIds', () {
-    test('missing key returns empty set (first launch)', () async {
+    test('missing key returns null — distinct from stored empty set', () async {
       final result = await store.readReadIds();
-      expect(result.valueOrNull, isEmpty);
+      expect(result.valueOrNull, isNull);
     });
 
     test('round-trips saved ids deterministically (sorted, deduped)', () async {

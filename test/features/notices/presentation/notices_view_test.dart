@@ -278,7 +278,7 @@ void main() {
 
       expect(find.text('নতুন'), findsOneWidget); // "New" marker in bn
       // Category renders inside the combined "time • category" metadata.
-      expect(find.textContaining('সাধারণ'), findsOneWidget);
+      expect(find.textContaining('• সাধারণ'), findsOneWidget);
     });
   });
 }

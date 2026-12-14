@@ -128,3 +128,38 @@ landscape, 1.5x text, long Bangla content) verified overflow-free.
 Still outstanding: real-device screen-reader and visual verification
 (Phase 16); on-device skeleton timing, restart persistence and screen
 recording (Phase 13).
+
+
+Phase 12 update: all three approved bonus features are implemented and
+covered by 34 new tests (193 cumulative, all passing). BF01 category
+chips compose with All/Unread inside derived state — no new fetches,
+count stays global, empty states distinguished. BF02 introduces
+bidirectional read/unread end-to-end: bonus mock endpoint, persisted
+complete-set semantics (missing vs empty distinguished), revision-aware
+GET merge replacing the monotonic OR-merge, direction-aware Retry, and
+Undo tokens with stale-action protection through the canonical pipeline.
+BF03 adds optional, leniently-validated attachment metadata rendered as
+a display-only chip. Outstanding: on-device verification (Phase 13),
+visual/wireframe review (Phase 16); device-level swipe/undo feel and
+screen-reader gesture-alternative verification remain device-pending.
+
+Phase 13 update: comprehensive testing phase complete. Phase 12
+correctness gate found and fixed one real device defect — the mock
+adapter's isOnline probe read connectivityProvider.future, which never
+completed because the StreamProvider had no active listener; probe now
+calls Connectivity().checkConnectivity() directly (provider removed).
+Undo ABA protection added via per-notice operation revisions;
+reconciliation verified for uncertain commits racing newer saves in
+both directions; attachment contract extended with validated link
+metadata (display-only preserved). Automated suite: 204 tests pass,
+0 failures; raw line coverage 93.1% (1322/1420), non-generated 94.8%
+(1161/1225) — just under the 95% internal target; remaining gaps are
+concentrated in notifier error branches and theme/skeleton widgets.
+Integration suite on TECNO KF8 (Android 11): notices_e2e (1 test —
+initial load, pull-to-refresh, mark-all-read, swipe+undo, empty-state
+switch, caught-up, EN/BN spot checks), restart_persistence (2 tests —
+committed read state survives in-process restart), connectivity_
+subscription (1 test — real GET through provider chain on device).
+All integration tests PASS. FR01-FR19 + BF01-BF03 now marked Done in
+REQUIREMENTS.md; remaining pending items are Phase 16 visual/screen-
+reader review only.

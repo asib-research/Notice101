@@ -19,6 +19,11 @@ abstract class NoticeDto with _$NoticeDto {
     @JsonKey(name: 'body_bn') required String bodyBn,
     @JsonKey(name: 'published_at') required String publishedAt,
     @JsonKey(name: 'is_read') required bool isRead,
+
+    /// Optional BF03 attachment metadata — kept as [Object?] so the mapper
+    /// owns ALL validation (absent/malformed ⇒ no attachment, never a parse
+    /// failure). Backward compatible: old records simply omit the key.
+    @JsonKey(name: 'attachment') Object? attachment,
   }) = _NoticeDto;
 
   factory NoticeDto.fromJson(Map<String, Object?> json) =>

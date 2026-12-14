@@ -37,16 +37,29 @@ void main() {
     test('hydration seeds adapter read state before first fetch', () async {
       SharedPreferences.setMockInitialValues({
         SharedPreferencesReadStateStore.storageKey: jsonEncode({
-          'read_ids': ['n_001', 'ghost_id'],
+          // BF02: the persisted set is the COMPLETE effective read set —
+          // it already contains every dataset-read id.
+          'read_ids': [
+            'n_001',
+            'n_002',
+            'n_004',
+            'n_005',
+            'n_007',
+            'n_009',
+            'n_011',
+            'n_012',
+            'ghost_id',
+          ],
         }),
       });
       final container = ProviderContainer();
       addTearDown(container.dispose);
       final adapter = await container.read(mockHttpAdapterProvider.future);
-      // 'n_001' persisted + 7 dataset read flags; 'ghost_id' reconciled away.
+      // Stored set is authoritative: 7 dataset-read ids + 'n_001';
+      // 'ghost_id' reconciled away at bootstrap.
       expect(adapter.committedReadIds, contains('n_001'));
       expect(adapter.committedReadIds, isNot(contains('ghost_id')));
-      expect(adapter.committedReadIds, hasLength(8)); // 7 dataset + 'n_001'
+      expect(adapter.committedReadIds, hasLength(8));
     });
 
     test('debug controls provider is the adapter instance', () async {
@@ -420,7 +433,7 @@ void main() {
       n.toggleExpanded('b');
       await pumpEventQueue(); // op 'a' reaches the repo; 'b' stays queued
       var s = c.read(noticesProvider);
-      expect(s.pendingOps, containsAll(['read:a', 'read:b']));
+      expect(s.pendingOps, containsAll(['op:a', 'op:b']));
       expect(s.unreadCount, 0);
 
       // Ops are serialized: 'b' only reaches the repository after 'a' settles.
@@ -450,6 +463,13 @@ void main() {
         return Future.value(Success(fakeNotice(id, isRead: true)));
       };
       repo.bulkHandler = () => bulkGate.future;
+      // The reconcile fetch after the bulk failure sees post-commit truth:
+      // 'a' was committed by its individual save, 'b' was not (bulk failed).
+      repo.fetchHandler = (_) async => Success([
+        fakeNotice('a', isRead: true),
+        fakeNotice('b'),
+        fakeNotice('c', isRead: true),
+      ]);
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);

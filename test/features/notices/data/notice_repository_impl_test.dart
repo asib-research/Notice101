@@ -157,6 +157,34 @@ void main() {
     });
   });
 
+  group('markNoticeUnread', () {
+    test('returns updated domain Notice with isRead false', () async {
+      final repo = _repoFor(_adapter());
+      // n_002 is read in the dataset.
+      final result = await repo.markNoticeUnread('n_002');
+      final notice = result.valueOrNull!;
+      expect(notice.id, 'n_002');
+      expect(notice.isRead, isFalse);
+      expect(notice.attachment, isNull);
+    });
+
+    test('unknown id maps to ServerFailure', () async {
+      final repo = _repoFor(_adapter());
+      final result = await repo.markNoticeUnread('n_999');
+      expect(result.failureOrNull, isA<ServerFailure>());
+    });
+
+    test('unread survives repository-level refetch', () async {
+      final repo = _repoFor(_adapter());
+      await repo.markNoticeUnread('n_002');
+      final all = await repo.fetchNotices();
+      expect(
+        all.valueOrNull!.firstWhere((n) => n.id == 'n_002').isRead,
+        isFalse,
+      );
+    });
+  });
+
   group('markAllNoticesRead', () {
     test('returns updated count and subsequent fetch shows all read', () async {
       final repo = _repoFor(_adapter());

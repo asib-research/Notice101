@@ -1,8 +1,8 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/network/connectivity_provider.dart';
 import '../../core/storage/read_state_store.dart';
 import '../../features/notices/data/datasources/mock_http_adapter.dart';
 import '../../features/notices/data/datasources/notices_api_data_source.dart';
@@ -43,16 +43,17 @@ Future<MockHttpAdapter> mockHttpAdapter(Ref ref) async {
   final store = await ref.watch(readStateStoreProvider.future);
   return MockHttpAdapter(
     notices: boot.notices,
-    initialReadIds: boot.readIds,
+    persistedReadIds: boot.readIds,
     store: store,
-    // Awaits the stream's FIRST event (initial checkConnectivity) when no
-    // value has arrived yet — closes the offline-start race. Afterwards the
-    // latest emitted value is used; stream errors degrade to online.
+    // Fresh connectivity probe per request. A StreamProvider-backed probe
+    // was tried first but nothing keeps a StreamProvider subscribed without
+    // a listener, so its .future never completed on device — infinite
+    // skeleton. Found by Phase 13 device testing.
     isOnline: () async {
       try {
-        final c = ref.read(connectivityProvider);
-        if (c.hasValue) return c.value!;
-        return await ref.read(connectivityProvider.future);
+        final results = await Connectivity().checkConnectivity();
+        return results.isNotEmpty &&
+            results.any((r) => r != ConnectivityResult.none);
       } catch (_) {
         return true;
       }

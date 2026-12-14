@@ -35,5 +35,18 @@
   "prefs.theme.light": "Light",
   "prefs.theme.dark": "Dark",
   "notices.semantics.loading": "Loading notices",
-  "notices.semantics.unreadCount": "{count} unread notices"
+  "notices.semantics.unreadCount": "{count} unread notices",
+  "notices.filter.categoryAll": "All categories",
+  "notices.categoryEmpty.title": "No notices in this category",
+  "notices.categoryEmpty.message": "Try a different category or view all notices.",
+  "notices.categoryUnreadEmpty.title": "No unread notices here",
+  "notices.categoryUnreadEmpty.message": "You've read everything in this category.",
+  "notices.resetCategory": "Show all categories",
+  "notices.action.markRead": "Mark as read",
+  "notices.action.markUnread": "Mark as unread",
+  "notices.undo.markedRead": "Marked as read",
+  "notices.undo.markedUnread": "Marked as unread",
+  "notices.saveError.unread": "Couldn't mark the notice as unread",
+  "notices.attachment.label": "Attachment",
+  "common.undo": "Undo"
 }

@@ -100,10 +100,10 @@ official requirements. Items marked PENDING await Phase 03 architecture planning
   `noticeRepositoryProvider` when the infrastructure chain itself failed
   (`_repo == null`), rebuilding hydration→adapter→repo; otherwise it refetches.
   `_fetchInFlight` dedupes overlapping GETs (refresh during initial load is a
-  no-op); `_fetchEpoch` is kept as a cheap defensive guard. Connectivity is a
-  `StreamProvider<List<ConnectivityResult>>` (connectivity_plus 7.x API);
-  the adapter probes `.value` (defaults online pre-event) — documented as
-  offline-simulation signal only, NOT internet reachability. Debug controls
+  no-op); `_fetchEpoch` is kept as a cheap defensive guard. Connectivity probe
+  calls `Connectivity().checkConnectivity()` directly per request (Phase 13 —
+  the StreamProvider approach was removed after a real on-device hang where
+  `.future` never completed without an active listener). Debug controls
   are exposed via `debugFlagsProvider` returning the SAME `MockDebugControls`
   instance injected into the adapter (identity-tested); release UI gating
   deferred to Phase 10/11.
@@ -190,3 +190,39 @@ official requirements. Items marked PENDING await Phase 03 architecture planning
   `MaterialLocalizations.formatTimeOfDay` covers locale-aware time.
   (g) Widget-test harness extracted to `test/helpers/pump_view.dart`
   (themeMode-aware MaterialApp, optional textScale override).
+
+
+- Phase 12 decisions (approved bonus features):
+  (a) Category filter is a second independent dimension
+  (`selectedCategory`) composed inside `visibleNotices` — NOT a new
+  `NoticeFilter` variant — keeping read-status semantics, temporary
+  Unread retention, and caught-up derivation untouched; global
+  unreadCount/Mark-all-read unchanged per spec. (b) Read state is now a
+  bidirectional SET, not a monotonic flag list: the persisted
+  `read_ids` array already stored the complete effective set, so the
+  ONLY schema-level change is distinguishing missing-key (null ⇒
+  dataset defaults) from stored-empty (⇒ all unread); v1 data migrates
+  unchanged. (c) The mock gained ONE documented bonus endpoint
+  `POST /notices/{id}/unread`; the four official endpoints, ordering,
+  delays, one-shot failures, serialization and persist-before-publish
+  are untouched. (d) OR-merge replaced by revision-aware merge:
+  `_saveSeq` (incremented per committed save) vs `_fetchSaveSeq`
+  (snapshot at GET issue) detects save/GET races; `_uncertainIds`
+  marks failed ops whose commit outcome is unknown so the reconcile
+  fetch applies server truth in BOTH directions — preserving the
+  Phase 09 lost-response recovery without monotonic assumptions.
+  (e) Undo is a first-class token (`UndoInfo`: restoreIsRead +
+  expectedCurrent) through the SAME serialized op queue — undo conflicts
+  resolve first-come-first-served; a token is stale when the notice's
+  flag no longer equals expectedCurrent (covers subsequent individual,
+  bulk, or gesture mutations) and is also rejected while any op covers
+  the id. (f) Swipe uses `Dismissible` with `confirmDismiss` always
+  false — the card never leaves the tree (no deletion/dismissal);
+  horizontal both directions toggle; tap-to-expand and vertical scroll
+  preserved; the expanded-card IconButton is the accessible alternative.
+  (g) Attachment metadata is lenient: DTO carries raw `Object?`, the
+  mapper validates (name non-empty + type in {pdf,image,doc}) and
+  degrades ANY malformed payload to null — a bad attachment can never
+  break notice loading; chip is display-only (no InkWell/action
+  affordance). (h) SaveFailureInfo gained `targetIsRead` so Retry
+  replays the exact failed direction; bulk remains read-only.

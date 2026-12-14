@@ -28,6 +28,11 @@
       "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
       "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
       "published_at": "16:00:01",
+      "attachment": {
+        "name": "model_test_schedule.pdf",
+        "type": "pdf",
+        "url": "https://files.notice101.local/exams/model_test_schedule.pdf"
+      },
       "is_read": false
     },
     {
@@ -58,6 +63,11 @@
       "body_en": "Chemistry and Physics practical exams begin next Monday. Check your lab group and bring the required materials.",
       "body_bn": "রসায়ন ও পদার্থবিজ্ঞানের প্র্যাকটিক্যাল পরীক্ষা আগামী সোমবার শুরু হবে। নিজের ল্যাব গ্রুপ যাচাই করো এবং প্রয়োজনীয় সামগ্রী নিয়ে এসো।",
       "published_at": "08:15:00",
+      "attachment": {
+        "name": "practical_exam_roster.pdf",
+        "type": "pdf",
+        "url": "https://files.notice101.local/exams/practical_exam_roster.pdf"
+      },
       "is_read": false
     },
     {
@@ -88,6 +98,11 @@
       "body_en": "Monthly test results will be published on the notice board and the student portal on Thursday.",
       "body_bn": "বৃহস্পতিবার নোটিশ বোর্ড ও স্টুডেন্ট পোর্টালে মাসিক পরীক্ষার ফল প্রকাশিত হবে।",
       "published_at": "14:00:00",
+      "attachment": {
+        "name": "result_schedule.pdf",
+        "type": "pdf",
+        "url": "https://files.notice101.local/exams/result_schedule.pdf"
+      },
       "is_read": true
     },
     {
@@ -98,6 +113,11 @@
       "body_en": "From next week, live classes will start at 8 AM on alternate days. Check the updated timetable.",
       "body_bn": "আগামী সপ্তাহ থেকে বিকল্প দিনে সকাল ৮টায় লাইভ ক্লাস শুরু হবে। আপডেটেড সময়সূচি দেখে নাও।",
       "published_at": "15:30:00",
+      "attachment": {
+        "name": "live_class_timetable.pdf",
+        "type": "pdf",
+        "url": "https://files.notice101.local/classes/live_class_timetable.pdf"
+      },
       "is_read": false
     },
     {

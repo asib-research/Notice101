@@ -168,3 +168,21 @@ on-device visual verification performed — flagged for Phase 16 human review.
 - Verified by: WCAG contrast-ratio unit tests (both themes), semantics
   finder tests, responsive tests (360x640, 800x1280, 740x360 landscape,
   textScale 1.5, long Bangla title/body). NOT device-verified — Phase 16.
+
+
+- Phase 12 additions: second `Wrap` row in `NoticeFilterBar` for
+  category chips (All categories + Classes/Exams/General) — same
+  `AppFilterChip`, same reflow-safe wrapping; visual weight identical
+  to the read-status row.
+- `NoticeAttachmentChip`: non-interactive container (no InkWell, no
+  button semantics) — `accentSurface` fill, `cardBorder`, type icon +
+  filename in `accentText`; composed semantic label "Attachment:
+  <name>". Display-only by design (no actionable styling).
+- Expanded content gained a bottom row: attachment chip (left, flexible)
+  + mark read/unread `IconButton` (right) with tooltip — the accessible
+  swipe alternative; uses `mark_email_read/unread` icons.
+- Swipe feedback: card snaps back (never dismissed) while the optimistic
+  update applies; result announced via snackbar ("Marked as read/unread")
+  with an Undo action through the generic `AppSnackbar` action slot.
+- Filter-reset actions reuse `AppEmptyState.action` + `TextButton`
+  for category-empty and category-unread-empty states.

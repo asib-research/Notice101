@@ -6,15 +6,21 @@ import 'package:notice_101/features/notices/domain/entities/notice_category.dart
 import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 
 /// Test notice factory.
-Notice fakeNotice(String id, {bool isRead = false}) => Notice(
+Notice fakeNotice(
+  String id, {
+  bool isRead = false,
+  NoticeCategory category = NoticeCategory.general,
+  NoticeAttachment? attachment,
+}) => Notice(
   id: id,
-  category: NoticeCategory.general,
+  category: category,
   titleEn: 'T$id',
   titleBn: 'T$id',
   bodyEn: 'B$id',
   bodyBn: 'B$id',
   publishedAt: '10:00:00',
   isRead: isRead,
+  attachment: attachment,
 );
 
 /// Scriptable domain-contract double. Handlers give tests full control over
@@ -29,10 +35,12 @@ class FakeNoticeRepository implements NoticeRepository {
   List<Notice> _notices;
   int fetchCalls = 0;
   int markReadCalls = 0;
+  int markUnreadCalls = 0;
   int markAllCalls = 0;
 
   Future<Result<List<Notice>>> Function(bool unreadOnly)? fetchHandler;
   Future<Result<Notice>> Function(String id)? readHandler;
+  Future<Result<Notice>> Function(String id)? unreadHandler;
   Future<Result<int>> Function()? bulkHandler;
 
   @override
@@ -53,6 +61,17 @@ class FakeNoticeRepository implements NoticeRepository {
     if (h != null) return h(id);
     _notices = [
       for (final n in _notices) n.id == id ? n.copyWith(isRead: true) : n,
+    ];
+    return Future.value(Success(_notices.firstWhere((n) => n.id == id)));
+  }
+
+  @override
+  Future<Result<Notice>> markNoticeUnread(String id) {
+    markUnreadCalls++;
+    final h = unreadHandler;
+    if (h != null) return h(id);
+    _notices = [
+      for (final n in _notices) n.id == id ? n.copyWith(isRead: false) : n,
     ];
     return Future.value(Success(_notices.firstWhere((n) => n.id == id)));
   }

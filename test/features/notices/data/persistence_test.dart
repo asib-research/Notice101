@@ -172,7 +172,7 @@ void main() {
       )).valueOrNull!;
       final adapter2 = MockHttpAdapter(
         notices: boot.notices,
-        initialReadIds: boot.readIds,
+        persistedReadIds: boot.readIds,
         store: store,
         getDelay: Duration.zero,
         postDelay: Duration.zero,

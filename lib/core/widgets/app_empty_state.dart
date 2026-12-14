@@ -11,12 +11,17 @@ class AppEmptyState extends StatelessWidget {
     required this.title,
     required this.message,
     this.iconColor,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String message;
   final Color? iconColor;
+
+  /// Optional call-to-action (e.g. filter-reset button) rendered under the
+  /// message. Localized label is the caller's responsibility.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +56,10 @@ class AppEmptyState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
+            if (action != null) ...[
+              const SizedBox(height: AppSpace.md),
+              action!,
+            ],
           ],
         ),
       ),

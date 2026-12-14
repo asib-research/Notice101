@@ -4429,4 +4429,453 @@ Legend: **Phase** = controlled development phase the prompt authorized.
 
 ---
 
+## Entry 015 — Phase 12: Approved Bonus Features (BF01/BF02/BF03)
+
+**Prompt (verbatim):**
+
+> # Phase 12 — Approved Bonus Features (Token-Optimized)
+>
+> Execute Phase 12 only. Follow the acknowledged Master Development Instructions and all subsequent approved decisions without restating them.
+>
+> Baseline: Phase 11 PASS, 159 passing tests, zero analyzer issues, zero stateful architecture violations.
+>
+> ## 1. Mandatory Constraints
+>
+> Preserve Feature-First Clean Architecture, MVVM, Riverpod codegen, Strict Stateless UI, SOLID, DRY, KISS, YAGNI, SoC, SSOT, Repository Pattern, DI, immutable state, centralized design tokens, and reusable components.
+>
+> All project-owned UI widgets must use StatelessWidget or ConsumerWidget. Preserve Phase 10.1 compliance enforcement without exceptions.
+>
+> Inspect only relevant files. Reuse existing implementations. Avoid redundant abstractions, dependencies, file reads, and verification commands.
+>
+> ## 2. BF01 — Category Filters
+>
+> Implement All Categories, Classes, Exams, and General using the existing NoticeCategory enum.
+>
+> - Combine category selection with All/Unread filtering.
+> - Derive visible notices from existing immutable state.
+> - Keep unread count and Mark all read global.
+> - Preserve category selection across refresh, locale, and theme changes.
+> - Handle expanded cards and temporary visibility consistently.
+> - Distinguish dataset-empty, category-empty, category-unread-empty, and global caught-up states.
+> - Provide localized filter-reset actions where appropriate.
+> - Reuse existing chips, responsive Wrap layout, theme tokens, and semantics.
+> - No additional GET requests.
+>
+> ## 3. BF02 — Swipe Read/Unread with Undo
+>
+> Implement horizontal swipe to toggle read status without deleting or permanently dismissing notices.
+>
+> Provide optimistic status/count updates, localized feedback, Undo, targeted rollback, Retry, duplicate-operation protection, and an accessible non-gesture alternative.
+>
+> Preserve tap-to-expand and vertical scrolling.
+>
+> Use existing Flutter primitives compatible with strict stateless architecture.
+>
+> ### Domain and Mock API
+>
+> Extend the existing mutation path minimally to support both read and unread statuses.
+>
+> Preserve the four official endpoints, typed failures, ID validation, idempotency, mutation serialization, connectivity checks, deterministic one-shot failures, configured delays, and persist-before-publish behavior.
+>
+> Document any additional mock endpoint as a bonus extension.
+>
+> ### Persistence
+>
+> Replace monotonic read-state assumptions where necessary.
+>
+> Support originally read notices becoming unread, originally unread notices becoming read, and Undo persistence.
+>
+> Preserve existing committed data through compatible storage or tested migration. Distinguish missing storage from an intentionally empty read set.
+>
+> Handle corrupt storage, obsolete IDs, failed writes, and restart restoration. Never persist failed optimistic changes.
+>
+> ### Concurrency
+>
+> Replace OR-based read-flag merging with minimal revision-aware or equivalent reconciliation supporting both mutation directions.
+>
+> Protect against stale GET responses, pending-operation conflicts, duplicate gestures, individual/bulk races, stale responses, disposal, and uncertain commit outcomes.
+>
+> Rollback only the affected operation.
+>
+> ### Undo
+>
+> Restore the exact previous status through the canonical mutation pipeline.
+>
+> Associate Undo and Retry with the correct operation. Prevent stale or repeated Undo from overwriting newer conflicting mutations.
+>
+> Persist successful Undo; rollback failed Undo and offer Retry.
+>
+> Define and document conflicts involving subsequent individual or bulk mutations.
+>
+> ## 4. BF03 — Attachment Chip
+>
+> Add optional attachment metadata with backward-compatible parsing and validation.
+>
+> Preserve exactly 12 bilingual notices and the original five starter records. Add fictional attachment examples only to suitable authored records.
+>
+> Render a reusable, localized, accessible, theme-driven chip only when valid metadata exists.
+>
+> Display-only scope: no external navigation, downloads, real network requests, document viewer, or misleading actionable styling.
+>
+> ## 5. UI Quality
+>
+> Apply existing Phase 11 standards to every bonus feature:
+>
+> - Complete EN/BN localization and synchronized keys.
+> - Light/dark themes and centralized tokens.
+> - Responsive phone/tablet layouts and large-text support.
+> - Accessible semantics, touch targets, and gesture alternatives.
+> - No hard-coded user-facing text.
+> - No unnecessary runtime recreation or refetching.
+> - Single-screen architecture.
+>
+> ## 6. Tests and Stability Gates
+>
+> Implement BF01 → BF02 → BF03 sequentially.
+>
+> Add focused tests for:
+>
+> - Combined filters, empty states, global count, and bulk behavior.
+> - Bidirectional optimistic mutations, rollback, Retry, and idempotency.
+> - Stale GET protection in both directions and mutation concurrency.
+> - Undo success, failure, persistence, and stale-action protection.
+> - Storage compatibility/migration, empty read set, restart, and failures.
+> - Attachment parsing and conditional rendering.
+> - Swipe interaction, accessible alternative, localization, and responsiveness.
+> - Strict stateless architecture compliance.
+>
+> Preserve all valid existing tests.
+>
+> If any bonus feature threatens core correctness, retain the last stable implementation, defer that feature cleanly, and document the blocker. No partial or broken features.
+>
+> ## 7. Documentation
+>
+> Update affected ARCHITECTURE, DESIGN_SYSTEM, MOCK_API, LOCAL_STORAGE, REQUIREMENTS, PROJECT_ANALYSIS, and TECHNICAL_DECISIONS sections.
+>
+> Document BF01–BF03 status, filter semantics, API extensions, persistence compatibility, reconciliation, Undo conflicts, attachment scope, verification, and deferred work.
+>
+> Append this exact prompt and actual outcome to AI_USAGE_LOG. Preserve history.
+>
+> ## 8. Verification
+>
+> Use Windows-native FVM commands.
+>
+> - Resolve dependencies and regenerate code only when necessary.
+> - Format affected Dart files.
+> - Review architecture boundaries and strict stateless compliance.
+> - Run `fvm flutter analyze`.
+> - Run `fvm flutter test`.
+>
+> Report actual results. No redundant builds, fabricated verification, or unverified device-level claims.
+>
+> ## 9. Restrictions
+>
+> No unrelated features, additional routes, unnecessary dependencies, SDK/environment changes, real backend, external network requests, unnecessary permissions, external scratch files, APK/AAB builds, Git commits, or remote operations.
+>
+> Do not begin Phase 13.
+>
+> ## 10. Completion Report
+>
+> Use the established concise phase report format, including:
+>
+> - PASS/PARTIAL/BLOCKED.
+> - BF01/BF02/BF03 individual status.
+> - Files created/modified/removed.
+> - API and persistence changes.
+> - Migration, reconciliation, and Undo conflict decisions.
+> - Core regression results.
+> - Stateless violation counts.
+> - New and cumulative tests.
+> - Actual analyzer result.
+> - Documentation updates.
+> - Limitations and deferred work.
+> - Developer understanding.
+> - User actions required.
+> - Readiness for Phase 13.
+>
+> Stop and wait for authorization.
+
+- **Outcome:** All three bonus features implemented and verified.
+  BF01: `selectedCategory` dimension composed inside `visibleNotices`
+  (read-filter then category); second Wrap row of category chips;
+  distinct category-empty / category-unread-empty / caught-up states
+  with localized reset actions; count + Mark-all-read stay global; zero
+  extra GETs. BF02: `markNoticeUnread` usecase + repository +
+  `POST /notices/{id}/unread` bonus endpoint (documented in MOCK_API);
+  pending keys generalized to `op:<id>`; `SaveFailureInfo.targetIsRead`
+  for direction-aware Retry; `UndoInfo` tokens in `undoTokens` FIFO
+  consumed via declarative ref.listen → snackbar Undo →
+  `undoReadToggle` (expectedCurrent stale-check + pending guard,
+  serialized canonical pipeline); Dismissible swipe
+  (confirmDismiss=false, never dismisses) + expanded-card IconButton
+  accessible alternative. Persistence: persisted read_ids set is now
+  the COMPLETE effective set — `readReadIds` returns null for missing
+  key vs empty set (dataset defaults vs all-unread); v1 data migrates
+  unchanged; adapter `persistedReadIds` authoritative seed.
+  Concurrency: OR-merge replaced by revision-aware merge
+  (`_saveSeq`/`_fetchSaveSeq` race detection + `_uncertainIds`
+  reconcile for uncertain commits in both directions). BF03:
+  `NoticeAttachment{name,type}` entity, raw-Object? DTO field,
+  lenient mapper validation (malformed ⇒ null), fictional attachments
+  on 4 of 12 records, display-only `NoticeAttachmentChip` in expanded
+  content. Tests: +34 (20 phase12_bonus, 7 bidirectional_persistence,
+  7 notice_attachment) → 193 cumulative ALL PASS; `fvm flutter
+  analyze` No issues found; dart format clean; strict-stateless
+  compliance test green. Docs updated: ARCHITECTURE, MOCK_API,
+  LOCAL_STORAGE, REQUIREMENTS, TECHNICAL_DECISIONS, PROJECT_ANALYSIS,
+  DESIGN_SYSTEM. Test-infra note: pumpEventQueue inside testWidgets
+  hangs on pending SnackBar timers — widget tests use runAsync turns
+  (flushSaves helper) instead.
+- **Human review:** pending owner confirmation.
+
+---
+
+## Entry 016 — Phase 13: Comprehensive Testing
+
+**Prompt (verbatim):**
+
+> # Phase 13 — Comprehensive Testing (Token-Optimized)
+> 
+> Execute Phase 13 only. Follow the acknowledged Master Instructions and all approved subsequent decisions without restating them.
+> 
+> Baseline: Phase 12 PASS, BF01–BF03 implemented, 193 passing tests, zero analyzer issues, zero project-owned stateful violations.
+> 
+> ## 1. Engineering Constraints
+> 
+> Preserve existing Feature-First Clean Architecture, MVVM, Riverpod codegen, Strict Stateless UI, SOLID, DRY, KISS, YAGNI, SoC, SSOT, DI, Repository Pattern, immutable state, centralized design system, and reusable components.
+> 
+> All project-owned UI widgets must remain StatelessWidget or ConsumerWidget.
+> 
+> Inspect relevant files only. Reuse existing test infrastructure. Avoid redundant tests, commands, dependencies, and abstractions.
+> 
+> ## 2. Phase 12 Correctness Gate
+> 
+> Inspect and resolve these targeted concerns before comprehensive testing:
+> 
+> - Undo ABA problem: read → unread → read must not revalidate an obsolete Undo merely because expectedCurrent matches. Use per-notice operation revision or equivalent identity protection. Cover individual/bulk conflicts, failed mutations, Retry, and repeated Undo.
+> - Persistence compatibility: verify previous v1 payloads represented complete effective read sets. Test legacy hydration, missing storage, stored-empty, originally read notices changed to unread, and obsolete IDs. Implement migration only if evidence requires it.
+> - Reconciliation: verify stale GET protection and uncertain commit recovery in both directions, including uncertain operations racing newer committed mutations. Ensure eventual authoritative consistency without losing newer intent.
+> - Attachment contract: verify that the chip is conditional on valid optional link metadata as required by BF03. If only name/type exists, minimally add validated fictional link metadata while preserving display-only behavior and zero external requests.
+> - Verify declarative snackbar effects, queued Retry/Undo contexts, and rebuild safety.
+> 
+> Make only necessary correctness fixes. Add regression tests for each confirmed defect.
+> 
+> ## 3. Requirements Traceability
+> 
+> Review the existing FR01–FR19 and BF01–BF03 requirements matrix against actual implementation and tests.
+> 
+> Classify each requirement as:
+> 
+> - Verified.
+> - Implemented but verification pending.
+> - Failed.
+> - Deferred.
+> 
+> Do not mark device-level requirements verified using widget tests alone.
+> 
+> ## 4. Comprehensive Test Coverage
+> 
+> Audit existing tests before adding missing cases.
+> 
+> Cover meaningful behavior across:
+> 
+> Domain:
+> - Entities, validation, use cases, repository contracts, idempotency.
+> 
+> Data:
+> - All official mock endpoints and bonus unread endpoint.
+> - DTO parsing, mapper validation, 12 bilingual notices.
+> - Configured GET/save delays.
+> - Connectivity and deterministic one-shot failures.
+> - Invalid IDs, malformed responses, typed failures.
+> - Authoritative read flags and persistence commit boundaries.
+> 
+> Storage:
+> - Missing, empty, valid, corrupt and obsolete persisted data.
+> - Bidirectional mutations, Undo, failed writes, restart hydration.
+> - Legacy compatibility and migration if applicable.
+> 
+> Riverpod:
+> - Loading, refresh, empty, error and Retry.
+> - All/Unread and category combinations.
+> - Global unread count and bulk behavior.
+> - In-place expansion and temporary visibility.
+> - Optimistic individual/bulk mutations and rollback.
+> - Duplicate operations, stale responses, concurrency and disposal.
+> - Undo validity and operation-specific Retry.
+> - Locale/theme changes preserving runtime and state.
+> 
+> Widgets:
+> - All six wireframe states and caught-up state.
+> - Category-specific empty states.
+> - Swipe and accessible alternative.
+> - Attachment chip visibility.
+> - EN/BN rendering and theme switching.
+> - Responsive layouts, large text, semantics and contrast.
+> - Debug controls and strict stateless compliance.
+> 
+> Avoid duplicating already sufficient tests.
+> 
+> ## 5. Integration Testing
+> 
+> Use the existing integration_test infrastructure and actual application composition where practical.
+> 
+> Verify end-to-end:
+> 
+> - Real configured five-second initial skeleton duration.
+> - Successful load and pull-to-refresh.
+> - Individual read, unread and bulk operations.
+> - Deterministic save failure, rollback and Retry.
+> - Swipe and Undo.
+> - Category filtering.
+> - Empty dataset demonstration and restoration.
+> - Offline load error and Retry after reconnecting.
+> - Successful read/unread state surviving actual process restart.
+> - Failed optimistic changes not surviving restart.
+> - Language/theme changes without state loss.
+> 
+> Distinguish simulated connectivity/storage tests from actual device behavior.
+> 
+> Use isolated test data and restore debug flags/connectivity after testing.
+> 
+> ## 6. Actual Device Verification
+> 
+> Check available Android targets once using Windows-native tooling.
+> 
+> Prefer the existing physical Android phone and tablet emulator where available.
+> 
+> Do not assume previous device availability.
+> 
+> Run a focused debug integration suite on available targets. Verify actual process restart separately where required.
+> 
+> If devices are unavailable or manual interaction is required, report the exact blocker and minimal user actions. Do not fabricate results or repeatedly probe unavailable targets.
+> 
+> Actual screenshot capture and final recording remain Phase 16.
+> 
+> ## 7. Coverage and Quality
+> 
+> Run the full automated suite with coverage:
+> 
+> `fvm flutter test --coverage`
+> 
+> Report:
+> 
+> - Total tests, passed, failed and skipped.
+> - Raw line coverage.
+> - Non-generated application line coverage.
+> - Meaningful uncovered branches or behavior.
+> - Integration results separately.
+> 
+> Target at least 95% non-generated line coverage where practical, without artificial coverage padding, misleading exclusions, or weakening tests.
+> 
+> This is an internal quality target, not an official assessment requirement.
+> 
+> Do not claim line coverage proves branch coverage or correctness.
+> 
+> ## 8. Architecture and Regression Gate
+> 
+> Verify:
+> 
+> - Zero project-owned stateful architecture violations.
+> - Presentation never imports the data layer directly.
+> - Domain remains framework-independent.
+> - No duplicated state ownership.
+> - Existing provider lifecycle and mutation boundaries remain correct.
+> - Exactly one application route.
+> - Exactly 12 bilingual notices.
+> - Original five starter records preserved.
+> - No real backend or external network requests.
+> 
+> Preserve all valid existing tests.
+> 
+> ## 9. Documentation
+> 
+> Create or update docs/TESTING.md and docs/TEST_CASES.md.
+> 
+> Update relevant REQUIREMENTS, PROJECT_ANALYSIS, ARCHITECTURE, MOCK_API, LOCAL_STORAGE, TECHNICAL_DECISIONS and AI_USAGE_LOG sections only where affected.
+> 
+> Document:
+> 
+> - Test strategy and commands.
+> - Requirements-to-test mapping.
+> - Actual automated and integration results.
+> - Coverage methodology and exclusions.
+> - Confirmed defects and fixes.
+> - Actual device verification status.
+> - Manual verification steps and remaining limitations.
+> 
+> Append this exact prompt and actual outcome to AI_USAGE_LOG. Preserve history.
+> 
+> ## 10. Verification
+> 
+> Use Windows-native FVM commands.
+> 
+> - Regenerate code only if annotated sources change.
+> - Format affected files.
+> - Run `fvm flutter analyze`.
+> - Run `fvm flutter test --coverage`.
+> - Run focused integration tests on available targets.
+> 
+> Avoid redundant full-suite runs unless subsequent fixes require them.
+> 
+> No release APK/AAB builds, unnecessary environment changes, new features, additional routes, external scratch files, Git commits, or remote operations.
+> 
+> Do not begin Phase 14.
+> 
+> ## 11. Completion Report
+> 
+> Use the established concise phase report format.
+> 
+> Include:
+> 
+> - PASS/PARTIAL/BLOCKED.
+> - Phase 12 correctness findings and fixes.
+> - Files created/modified/removed.
+> - FR01–FR19 and BF01–BF03 verification status.
+> - New and cumulative automated test counts.
+> - Raw and non-generated coverage.
+> - Actual integration results by device.
+> - Actual restart/offline/five-second timing verification.
+> - Analyzer and architecture compliance results.
+> - Documentation updates.
+> - Remaining risks and limitations.
+> - Developer understanding.
+> - Minimal user actions required.
+> - Readiness for Phase 14.
+> 
+> Stop and wait for authorization.
+
+- **Outcome:** Phase 12 correctness gate resolved one REAL device
+  defect found by the new integration suite: the mock adapter's isOnline
+  probe read connectivityProvider.future, which never completed because
+  the StreamProvider had no active listener — every request hung and the
+  app showed an infinite skeleton on the TECNO KF8. The provider was
+  removed; isOnline now calls Connectivity().checkConnectivity() directly
+  per request (app_providers.dart). Also in the gate: Undo ABA protection
+  via per-notice mutation revisions (read→unread→read can no longer
+  revalidate an obsolete Undo); revision-aware GET merge verified for
+  uncertain commits racing newer saves in both directions; attachment
+  contract extended with validated link metadata (display-only kept).
+  Regression tests added for each confirmed defect. New docs:
+  TESTING.md (strategy, commands, coverage methodology) and TEST_CASES.md
+  (requirement→test map). Integration suite on TECNO KF8 (Android 11,
+  API 30): notices_e2e_test (1 test — real ~8s initial load incl. 5s
+  mock delay, pull-to-refresh, mark-all-read, swipe-to-unread + Undo,
+  empty-response debug switch, restore, FR14 caught-up, FR17/FR18
+  Bangla spot check), restart_persistence_test (2 tests — committed
+  read state survives in-process restart; failed optimistic changes do
+  not), connectivity_subscription_test (1 test — real GET through the
+  provider chain). ALL PASS. Automated suite: 204 tests, 0 failures;
+  coverage 1322/1420 raw = 93.1%, non-generated 1161/1225 = 94.8%
+  (just under the 95% internal target; gaps concentrated in notifier
+  error branches and theme/skeleton widgets). FR01–FR19 + BF01–BF03
+  marked Done in REQUIREMENTS.md. Build note: Gradle Kotlin incremental
+  cache corruption fixed via kotlin.incremental=false in
+  android/gradle.properties. Limitation: SharedPreferences writes do
+  not survive across separate flutter test process runs on device —
+  restart persistence verified in-process only.
+- **Human review:** pending owner confirmation.
+
+---
+
 *End of log — entries appended chronologically as phases are authorized.*

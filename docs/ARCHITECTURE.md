@@ -26,7 +26,7 @@ notifiers). Factory avoided — not justified.
 4. `runApp(ProviderScope(overrides:[...]), child: Notice101App())`
 
 Overrides inject: `sharedPreferencesProvider`, `initialReadIdsProvider`,
-`debugFlagsProvider` (debug builds), connectivity stream. Everything else resolves
+`debugFlagsProvider` (debug builds) via connectivity_plus. Everything else resolves
 through generated providers — no manual singletons.
 
 `lib/app/app.dart`: `MaterialApp.router` + `EasyLocalization` wrapper + themeMode.
@@ -62,7 +62,6 @@ lib/
 │   ├── localization/
 │   │   └── locale_keys.dart           # const key names matching en/bn.json (optional)
 │   ├── network/
-│   │   └── connectivity_provider.dart # StreamProvider<bool> online status (connectivity_plus)
 │   ├── responsive/
 │   │   └── responsive.dart            # breakpoints + centered max-width container helper
 │   ├── storage/
@@ -187,9 +186,8 @@ sharedPreferencesProvider.future ──► readStateStoreProvider.future
         │                    noticeBootstrapProvider.future
         │                    (dataset validate → store read → reconcile)
         │                                   │
-        │              mockHttpAdapterProvider.future ◄── connectivityProvider
-        │              (authoritative mock runtime, keepAlive)   (StreamProvider,
-        │                                   │                     connectivity_plus)
+        │              mockHttpAdapterProvider.future
+        │              (authoritative mock runtime, keepAlive)
         │                        dioProvider.future
         │                                   │
         │                 noticesApiDataSourceProvider.future
@@ -209,10 +207,12 @@ sharedPreferencesProvider.future ──► readStateStoreProvider.future
   `NoticesNotifier`) — single owner of collection, filter, expansion, pending ops,
   and recoverable save failures. Filter and expanded ids live **inside** the
   immutable state (no separate notifier providers — avoids split-state sync bugs).
-- `connectivityProvider`: `StreamProvider<List<ConnectivityResult>>` wrapping
-  connectivity_plus; the adapter's `isOnline` probe reads its latest value
-  (defaults online before first event). It is the mock's offline-simulation
-  signal only — not proof of internet reachability.
+- Connectivity: the adapter's injectable isOnline probe calls
+  Connectivity().checkConnectivity() directly per request (Phase 13 —
+  a StreamProvider-backed probe was removed after device testing proved
+  its .future never completed without an active listener, hanging every
+  request). It is the mock's offline-simulation signal only — not proof of
+  internet reachability.
 - `debugFlagsProvider`: exposes the same `MockDebugControls` instance injected
   into the adapter (identity-verified in tests).
 - Lifetimes: all composition providers `keepAlive` — the adapter/dataset/storage
@@ -289,7 +289,10 @@ through the normal guards (safe no-op if state already moved on).
 **Refresh during pending saves:** `_fetchInFlight` deduplicates overlapping
 GETs; on success the fresh list is merged id-by-id — ids covered by pending
 ops keep their local optimistic `is_read`, everything else takes server truth
-(`_mergeReadFlags`). `_fetchEpoch` additionally discards completions that
+- Phase 13 correctness: isOnline is an injectable probe calling
+  Connectivity().checkConnectivity() per request; _mergeReadFlags was
+  replaced by revision-aware _applyFetchedFlags + uncertain-commit
+  reconciliation (_saveSeq/_fetchSaveSeq/_uncertainIds);
 arrive after a newer fetch started (defensive; overlap is already prevented).
 A refresh **failure** keeps existing data and surfaces `loadFailure` on the
 ready state; an initial failure yields `status=error` + typed `Failure`.
@@ -431,9 +434,6 @@ Phase 09 — presentation state management implemented:
   fetch, refresh, filter/expand, optimistic individual + bulk saves with
   targeted rollback, serialized `_opQueue`, pending-op guards, retry context;
   derived `visibleNoticesProvider`/`unreadCountProvider`.
-- `core/network/connectivity_provider.dart` — `connectivityProvider`
-  StreamProvider (connectivity_plus 7.x `List<ConnectivityResult>` API);
-  feeds the adapter's offline probe. Disposal handled by Riverpod.
 - `app/providers/app_providers.dart` — full generated DI graph (see §4);
   `app/providers/debug_flags_provider.dart` — shared controls instance.
 - `data/notice_runtime.dart` consumed via `noticeBootstrapProvider` —
@@ -455,10 +455,10 @@ Phase 10 — Notices UI implemented (BootstrapView removed):
   action), `ResponsiveContainer`, `AppSkeleton`.
 - Phase 09 correctness fixes: adapter `isOnline` is now `FutureOr<bool>`
   (initial connectivity awaited before first GET — offline-start race
-  closed); `_mergeReadFlags` OR-merges so stale GETs cannot clear committed
-  flags; `saveFailures` FIFO queue keeps per-op retry contexts;
-  `_reconcileAfterSaveFailure()` reconciles uncertain commits.
-- `core/debug/mock_debug_controls.dart` — controls moved out of the data
+  closed); stale GETs cannot clear committed flags — Phase 13
+  replaced _mergeReadFlags OR-merge with revision-aware
+  _applyFetchedFlags + _reconcileAfterSaveFailure() for
+  uncertain commits; saveFailures FIFO keeps per-op contexts.
   layer so presentation reaches the same instance without importing
   data-layer files.
 - Time display: `MaterialLocalizations.formatTimeOfDay` on parsed HH:mm:ss
@@ -512,3 +512,38 @@ Phase 11 — localization, theme preference & accessibility refinement:
   unit tests in both themes.
 - i18n: `prefs.*` + `notices.semantics.*` keys added to en.json/bn.json;
   unused `common.close` removed; key sets verified synchronized by test.
+
+
+Phase 12 — approved bonus features (BF01/BF02/BF03):
+- BF01 category dimension: `NoticesUiState.selectedCategory`
+  (NoticeCategory?; null = all) is independent of the read-status
+  `NoticeFilter`. `visibleNotices` applies read-filter (incl. temporary
+  Unread retention) then category; `hasCategoryNotices` drives the
+  category-empty state. `NoticeFilterBar` gained a second reflow-safe
+  `Wrap` row of category chips; unread count and Mark all read stay
+  global. No additional GET requests — purely derived state.
+- BF02 bidirectional read/unread: `NoticeRepository.markNoticeUnread` +
+  `MarkNoticeUnread` usecase mirror the read path; the mock adapter
+  gained the bonus `POST /notices/{id}/unread` endpoint (same
+  serialization, persist-before-publish, one-shot failure, delay, and
+  404/validation rules). Pending-op keys generalized to `op:<id>`.
+  `SaveFailureInfo.targetIsRead` preserves retry direction.
+- Undo: `toggleReadStatus` returns an `UndoInfo` token (restoreIsRead +
+  expectedCurrent) queued in `state.undoTokens` (FIFO, consumed via
+  `consumeUndoToken`, same pattern as saveFailures). `undoReadToggle`
+  re-enters the canonical mutation pipeline and no-ops when the current
+  flag != expectedCurrent (stale-action protection) or an op is pending.
+- Revision-aware GET merge replaced the OR-merge: local flags win for
+  pending ids and when a save completed after the GET was issued
+  (`_saveSeq` vs `_fetchSaveSeq`); ids in `_uncertainIds` (failed ops
+  with unknown commit outcome) take fresh server truth so lost-response
+  commits reconcile in BOTH directions.
+- BF03 attachments: optional `NoticeAttachment{name,type}` on the entity;
+  DTO keeps the raw `attachment` object and the mapper owns all
+  validation (absent/malformed => null, never a parse failure). Rendered
+  by `NoticeAttachmentChip` inside expanded content — display-only.
+- UI: cards wrapped in horizontal `Dismissible` (`confirmDismiss`
+  always false — never dismisses) for swipe toggle; expanded content
+  gained an IconButton mark read/unread (accessible alternative) and the
+  attachment chip. AppSnackbar gained a generic action slot for Undo;
+  AppEmptyState gained an optional action slot for filter resets.

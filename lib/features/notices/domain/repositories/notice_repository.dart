@@ -13,6 +13,11 @@ abstract interface class NoticeRepository {
   /// notice is a successful no-op.
   Future<Result<Notice>> markNoticeRead(String id);
 
+  /// Marks a single notice unread (Phase 12 BF02). Idempotent — marking an
+  /// already-unread notice is a successful no-op. Backed by the bonus
+  /// `POST /notices/{id}/unread` mock endpoint.
+  Future<Result<Notice>> markNoticeUnread(String id);
+
   /// Marks every notice read. Returns the number of notices updated.
   Future<Result<int>> markAllNoticesRead();
 }

@@ -16,11 +16,16 @@ class NoticeCard extends StatelessWidget {
     required this.notice,
     required this.expanded,
     required this.onTap,
+    required this.onToggleRead,
   });
 
   final Notice notice;
   final bool expanded;
   final VoidCallback onTap;
+
+  /// BF02 accessible alternative to the swipe gesture — toggles read status
+  /// through the same notifier path.
+  final VoidCallback onToggleRead;
 
   String _title(BuildContext context) =>
       context.locale.languageCode == 'bn' ? notice.titleBn : notice.titleEn;
@@ -132,7 +137,12 @@ class NoticeCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (expanded) NoticeExpandedContent(body: _body(context)),
+                if (expanded)
+                  NoticeExpandedContent(
+                    body: _body(context),
+                    notice: notice,
+                    onToggleRead: onToggleRead,
+                  ),
               ],
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:notice_101/features/notices/domain/repositories/notice_repositor
 import 'package:notice_101/features/notices/domain/usecases/get_notices.dart';
 import 'package:notice_101/features/notices/domain/usecases/mark_all_notices_read.dart';
 import 'package:notice_101/features/notices/domain/usecases/mark_notice_read.dart';
+import 'package:notice_101/features/notices/domain/usecases/mark_notice_unread.dart';
 
 Notice buildNotice({
   String id = 'n_001',
@@ -52,6 +53,17 @@ class FakeNoticeRepository implements NoticeRepository {
       return const FailureResult(ServerFailure(message: 'not found'));
     }
     notices[index] = notices[index].copyWith(isRead: true);
+    return Success(notices[index]);
+  }
+
+  @override
+  Future<Result<Notice>> markNoticeUnread(String id) async {
+    if (failure != null) return FailureResult(failure!);
+    final index = notices.indexWhere((n) => n.id == id);
+    if (index == -1) {
+      return const FailureResult(ServerFailure(message: 'not found'));
+    }
+    notices[index] = notices[index].copyWith(isRead: false);
     return Success(notices[index]);
   }
 
@@ -158,6 +170,35 @@ void main() {
       final result = await MarkNoticeRead(repo)('n_001');
 
       expect(result.failureOrNull, isA<ServerFailure>());
+    });
+  });
+
+  group('MarkNoticeUnread', () {
+    test('marks notice unread via repository', () async {
+      final repo = FakeNoticeRepository(notices: [buildNotice(isRead: true)]);
+      final result = await MarkNoticeUnread(repo)('n_001');
+
+      expect(result.valueOrNull?.isRead, isFalse);
+      expect(repo.notices.single.isRead, isFalse);
+    });
+
+    test('rejects empty id without calling repository', () async {
+      final repo = FakeNoticeRepository(notices: [buildNotice(isRead: true)]);
+      final result = await MarkNoticeUnread(repo)('');
+
+      expect(result.failureOrNull, isA<ValidationFailure>());
+      expect(repo.notices.single.isRead, isTrue);
+    });
+
+    test('propagates repository failure', () async {
+      final repo = FakeNoticeRepository(
+        notices: [buildNotice(isRead: true)],
+        failure: const ServerFailure(),
+      );
+      final result = await MarkNoticeUnread(repo)('n_001');
+
+      expect(result.failureOrNull, isA<ServerFailure>());
+      expect(repo.notices.single.isRead, isTrue);
     });
   });
 

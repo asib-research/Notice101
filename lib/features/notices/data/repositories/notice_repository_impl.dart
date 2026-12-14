@@ -54,6 +54,20 @@ class NoticeRepositoryImpl implements NoticeRepository {
   }
 
   @override
+  Future<Result<Notice>> markNoticeUnread(String id) async {
+    try {
+      await _api.markNoticeUnread(id);
+      final dto = _mockAdapter.noticeById(id);
+      if (dto == null) {
+        return const FailureResult(ServerFailure(message: 'unknown_notice'));
+      }
+      return Success(NoticeMapper.toDomain(dto));
+    } catch (e) {
+      return FailureResult(_mapError(e));
+    }
+  }
+
+  @override
   Future<Result<int>> markAllNoticesRead() async {
     try {
       final dto = await _api.markAllNoticesRead();

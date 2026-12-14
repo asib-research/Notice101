@@ -45,7 +45,7 @@ Future<void> pumpApp(
           final store = await ref.watch(readStateStoreProvider.future);
           return MockHttpAdapter(
             notices: boot.notices,
-            initialReadIds: boot.readIds,
+            persistedReadIds: boot.readIds,
             store: store,
             isOnline: () => true,
             debugControls: controls,

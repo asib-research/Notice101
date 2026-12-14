@@ -40,12 +40,12 @@ Unknown paths/methods → `404` DioException-shaped error → `ServerFailure`.
 - Offline: connectivity_plus stream consulted by adapter/repository; offline →
   `DioExceptionType.connectionError` → `NetworkFailure`; recovers on reconnect +
   Retry. Implementation: the adapter takes an injectable
-  `FutureOr<bool> Function() isOnline` probe, wired in Phase 09 to
-  `connectivityProvider` (`StreamProvider<List<ConnectivityResult>>`,
-  connectivity_plus 7.x — awaits the stream's FIRST event before the initial
-  GET so offline-at-startup cannot race ahead of detection; afterwards reads
-  the latest value; stream errors degrade to online). Phase 10 review made
-  the probe async for exactly this reason. It simulates the offline signal
+  FutureOr<bool> Function() isOnline probe, wired in app_providers to
+  Connectivity().checkConnectivity() directly per request (Phase 13: the
+  earlier StreamProvider-backed probe's .future never completed without an
+  active listener — a real device defect caught by integration testing; the
+  provider was removed). Phase 10 review made the probe async. It simulates
+  the offline signal
   only; it does NOT prove real
   internet reachability. Connectivity changes never auto-retry failed
   mutations — recovery requires an explicit user Retry/refresh.
@@ -141,3 +141,22 @@ Notices header; absent in release). The sheet drives the SAME
   re-attempts the same operation once.
 - **Caught-up** — mark all notices read, then switch to the Unread filter →
   friendly caught-up view.
+
+
+## 8. Phase 12 Bonus Extension — POST /notices/{id}/unread
+
+Documented bonus endpoint (BF02): identical contract to
+`POST /notices/{id}/read` but removes the id from the committed read
+set — `{"id": "n_001", "is_read": false}`. Same rules apply: unknown id
+=> 404 `unknown_notice`, mutations serialized through the same queue,
+persist-before-publish via ReadStateStore, one-shot `failNextSave` flag
+consumes on it, `postDelay` honored, connectivity checked first.
+
+## 9. Phase 12 — attachment field (BF03)
+
+Notice records MAY carry `"attachment": {"name": "file.pdf", "type":
+"pdf"|"image"|"doc"}`. Optional and backward compatible: records without
+it parse unchanged; malformed payloads are ignored by the mapper (no
+chip). Display-only — no download/viewer/navigation semantics. The four
+official endpoints are unchanged; attachments ride along inside the
+existing GET serialization via `dto.toJson()`.

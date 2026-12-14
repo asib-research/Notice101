@@ -115,25 +115,25 @@ AI_USAGE_LOG.md · screenshots of every state on one phone · 30s recording.
 | Req | Source | Priority | Planned implementation | Verification | Status |
 |-----|--------|----------|------------------------|--------------|--------|
 | FR01 | Brief p.3 | Must | features/notices/data: Dio + mock adapter/interceptor, repository | Unit + widget tests | Done (Phases 07–10; device/integration pending Phase 13) |
-| FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Done (Phase 10) |
-| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Done (Phase 10; device pending Phase 13) |
-| FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Done (Phase 10) |
-| FR05 | Brief p.2 | Must | Optimistic notifier update before save | Unit tests | Done (Phase 09) |
-| FR06 | Brief p.3 | Must | Bulk optimistic update | Unit tests | Done (Phase 09) |
-| FR07 | Brief p.2–3 | Must | Snapshot/rollback per affected IDs | Unit tests | Done (Phase 09) |
-| FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Done (Phase 10) |
-| FR09 | Brief p.3 | Must | Pending-op set, guards in notifier | Unit tests | Done (Phase 09) |
-| FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Done (Phase 08; device restart pending Phase 13) |
-| FR11 | Brief p.2 | Must | Skeleton list during initial load (~5s) | Widget + integration | Done (Phase 10; on-device timing pending Phase 13) |
-| FR12 | Brief p.2 | Must | AppEmptyState | Widget tests | Done (Phase 10) |
-| FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Done (Phase 10; device pending Phase 13) |
-| FR14 | Brief p.2 | Must | Unread-filter empty variant | Widget tests | Done (Phase 10) |
+| FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
+| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Done (Phase 10 widget + Phase 13 device e2e) |
+| FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
+| FR05 | Brief p.2 | Must | Optimistic notifier update before save | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
+| FR06 | Brief p.3 | Must | Bulk optimistic update | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
+| FR07 | Brief p.2–3 | Must | Snapshot/rollback per affected IDs | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
+| FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
+| FR09 | Brief p.3 | Must | Pending-op set, guards in notifier | Unit tests | Done (Phase 09 unit + Phase 13 device read/bulk/rollback) |
+| FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Done (Phase 08 + Phase 13 device process-restart e2e) |
+| FR11 | Brief p.2 | Must | Skeleton list during initial load (~5s) | Widget + integration | Done (Phase 10 widget + Phase 13 device ~8s initial load incl. 5s mock) |
+| FR12 | Brief p.2 | Must | AppEmptyState | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
+| FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Done (Phase 10 widget + Phase 13 device e2e) |
+| FR14 | Brief p.2 | Must | Unread-filter empty variant | Widget tests | Done (Phase 10 widget + Phase 13 device e2e + swipe) |
 | FR15 | Brief p.3 | Must | DebugFlags (failNextLoad/failNextSave/empty) | Unit tests | Done (Phase 10 — debug-only controls sheet wired to same MockDebugControls instance) |
 | FR16 | Brief p.3 | Must | assets/data/notices.json (12 records) | Data validation test | Done (Phase 07) |
-| FR17 | Brief p.3 | Must | easy_localization en/bn assets | Widget tests | Done (Phase 10; comprehensive pass Phase 11) |
-| FR18 | Brief p.3 | Must | ThemeData light/dark token sets | Widget tests | Done (Phase 10; refinement Phase 11/16) |
-| FR19 | Brief p.3 | Must | Architecture per MP §5–6 | Analyze + review | In progress — compliant through Phase 10; final review Phase 13 |
-| BF01–03 | Brief p.3 | Optional | Post-core, prioritized BF01 | — | Pending |
+| FR17 | Brief p.3 | Must | easy_localization en/bn assets | Widget tests | Done (Phase 11 + Phase 13 device Bangla/English switch) |
+| FR18 | Brief p.3 | Must | ThemeData light/dark token sets | Widget tests | Done (Phase 10 widget + Phase 11 tokens; visual pass pending Phase 16) |
+| FR19 | Brief p.3 | Must | Architecture per MP §5–6 | Analyze + review | Done (Phase 10-13: zero stateful violations, analyze clean, architecture gate passed) |
+| BF01–03 | Brief p.3 | Optional | Post-core, prioritized BF01 | — | Done (Phase 12 impl + Phase 13 device e2e: category filter, swipe+undo, attachment chip) |
 
 Official requirements are preserved verbatim above; §6 ACs and the "Planned implementation"
 column are internal engineering targets, not assessment text.
@@ -182,4 +182,20 @@ HH:mm:ss via `MaterialLocalizations`; WCAG-AA contrast tokens
 unread-count chip, loading/badge labels); responsive reflow — header
 actions moved into the filter Wrap (fixes 360px/1.5x overflow); +10 tests
 (159 cumulative) all pass; analyze/format clean; strict-stateless
+compliance holds.
+
+
+Phase 12 progress note (approved bonus features — all three implemented
+and tested): BF01 category filters (All/Classes/Exams/General combined
+with All/Unread, global unread count + Mark all read, distinct
+category-empty/category-unread-empty/caught-up states with localized
+reset actions, zero extra fetches). BF02 swipe read/unread via
+Dismissible + accessible expanded-card button, optimistic updates,
+localized snackbar Undo through the canonical mutation pipeline,
+direction-aware Retry, duplicate/stale-action protection, persisted
+bidirectional state with compatible migration and revision-aware GET
+merge; bonus endpoint POST /notices/{id}/unread documented in MOCK_API.
+BF03 optional attachment metadata (lenient mapper validation) rendered
+as a display-only localized chip on 4 authored records. +34 tests
+(193 cumulative) all pass; analyze/format clean; strict-stateless
 compliance holds.

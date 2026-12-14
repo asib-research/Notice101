@@ -9,14 +9,20 @@ part of 'notices_notifier.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Authoritative notices ViewModel. Single owner of the notice collection,
-/// filter, expansion, pending ops, and recoverable failures.
+/// filter, category selection, expansion, pending ops, undo offers, and
+/// recoverable failures.
 ///
-/// Concurrency strategy (simplified per Phase 09 — see TECHNICAL_DECISIONS):
+/// Concurrency strategy (Phase 09, extended for BF02 bidirectional ops):
 /// - Mutations are serialized through [_opQueue]: at most one save executes
 ///   at a time, so snapshots can never overlap and rollback is always safe.
-/// - `pendingOps` guards duplicate requests (double taps, repeated Retry).
-/// - `_fetchEpoch` discards stale GET responses; refresh merges keep local
-///   read flags for ids covered by pending ops.
+/// - `pendingOps` guards duplicate requests (double taps, repeated Retry,
+///   repeated gestures, stale Undo).
+/// - `_fetchEpoch` discards stale GET responses. Read-flag merging is
+///   revision-aware: local flags win for ids with pending ops, for ids whose
+///   op completed after the GET was issued ([_saveSeq] race), and local state
+///   is otherwise preferred; ids in [_uncertainIds] (failed ops whose commit
+///   outcome is unknown) take fresh server truth so a lost-response commit is
+///   reconciled instead of blindly rolled back.
 /// - `bulk` pending blocks new individual saves (the bulk covers them);
 ///   individual pending ops do NOT block bulk — its execution-time snapshot
 ///   simply excludes already-read ids.
@@ -25,28 +31,40 @@ part of 'notices_notifier.dart';
 final noticesProvider = NoticesNotifierProvider._();
 
 /// Authoritative notices ViewModel. Single owner of the notice collection,
-/// filter, expansion, pending ops, and recoverable failures.
+/// filter, category selection, expansion, pending ops, undo offers, and
+/// recoverable failures.
 ///
-/// Concurrency strategy (simplified per Phase 09 — see TECHNICAL_DECISIONS):
+/// Concurrency strategy (Phase 09, extended for BF02 bidirectional ops):
 /// - Mutations are serialized through [_opQueue]: at most one save executes
 ///   at a time, so snapshots can never overlap and rollback is always safe.
-/// - `pendingOps` guards duplicate requests (double taps, repeated Retry).
-/// - `_fetchEpoch` discards stale GET responses; refresh merges keep local
-///   read flags for ids covered by pending ops.
+/// - `pendingOps` guards duplicate requests (double taps, repeated Retry,
+///   repeated gestures, stale Undo).
+/// - `_fetchEpoch` discards stale GET responses. Read-flag merging is
+///   revision-aware: local flags win for ids with pending ops, for ids whose
+///   op completed after the GET was issued ([_saveSeq] race), and local state
+///   is otherwise preferred; ids in [_uncertainIds] (failed ops whose commit
+///   outcome is unknown) take fresh server truth so a lost-response commit is
+///   reconciled instead of blindly rolled back.
 /// - `bulk` pending blocks new individual saves (the bulk covers them);
 ///   individual pending ops do NOT block bulk — its execution-time snapshot
 ///   simply excludes already-read ids.
 final class NoticesNotifierProvider
     extends $NotifierProvider<NoticesNotifier, NoticesUiState> {
   /// Authoritative notices ViewModel. Single owner of the notice collection,
-  /// filter, expansion, pending ops, and recoverable failures.
+  /// filter, category selection, expansion, pending ops, undo offers, and
+  /// recoverable failures.
   ///
-  /// Concurrency strategy (simplified per Phase 09 — see TECHNICAL_DECISIONS):
+  /// Concurrency strategy (Phase 09, extended for BF02 bidirectional ops):
   /// - Mutations are serialized through [_opQueue]: at most one save executes
   ///   at a time, so snapshots can never overlap and rollback is always safe.
-  /// - `pendingOps` guards duplicate requests (double taps, repeated Retry).
-  /// - `_fetchEpoch` discards stale GET responses; refresh merges keep local
-  ///   read flags for ids covered by pending ops.
+  /// - `pendingOps` guards duplicate requests (double taps, repeated Retry,
+  ///   repeated gestures, stale Undo).
+  /// - `_fetchEpoch` discards stale GET responses. Read-flag merging is
+  ///   revision-aware: local flags win for ids with pending ops, for ids whose
+  ///   op completed after the GET was issued ([_saveSeq] race), and local state
+  ///   is otherwise preferred; ids in [_uncertainIds] (failed ops whose commit
+  ///   outcome is unknown) take fresh server truth so a lost-response commit is
+  ///   reconciled instead of blindly rolled back.
   /// - `bulk` pending blocks new individual saves (the bulk covers them);
   ///   individual pending ops do NOT block bulk — its execution-time snapshot
   ///   simply excludes already-read ids.
@@ -77,17 +95,23 @@ final class NoticesNotifierProvider
   }
 }
 
-String _$noticesNotifierHash() => r'c0526abd7b5685415fc07468063faa2984030fa1';
+String _$noticesNotifierHash() => r'fd04a8e1189dbd2e7ae036c1a420330bf872f210';
 
 /// Authoritative notices ViewModel. Single owner of the notice collection,
-/// filter, expansion, pending ops, and recoverable failures.
+/// filter, category selection, expansion, pending ops, undo offers, and
+/// recoverable failures.
 ///
-/// Concurrency strategy (simplified per Phase 09 — see TECHNICAL_DECISIONS):
+/// Concurrency strategy (Phase 09, extended for BF02 bidirectional ops):
 /// - Mutations are serialized through [_opQueue]: at most one save executes
 ///   at a time, so snapshots can never overlap and rollback is always safe.
-/// - `pendingOps` guards duplicate requests (double taps, repeated Retry).
-/// - `_fetchEpoch` discards stale GET responses; refresh merges keep local
-///   read flags for ids covered by pending ops.
+/// - `pendingOps` guards duplicate requests (double taps, repeated Retry,
+///   repeated gestures, stale Undo).
+/// - `_fetchEpoch` discards stale GET responses. Read-flag merging is
+///   revision-aware: local flags win for ids with pending ops, for ids whose
+///   op completed after the GET was issued ([_saveSeq] race), and local state
+///   is otherwise preferred; ids in [_uncertainIds] (failed ops whose commit
+///   outcome is unknown) take fresh server truth so a lost-response commit is
+///   reconciled instead of blindly rolled back.
 /// - `bulk` pending blocks new individual saves (the bulk covers them);
 ///   individual pending ops do NOT block bulk — its execution-time snapshot
 ///   simply excludes already-read ids.
