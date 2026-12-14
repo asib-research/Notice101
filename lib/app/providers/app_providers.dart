@@ -45,7 +45,18 @@ Future<MockHttpAdapter> mockHttpAdapter(Ref ref) async {
     notices: boot.notices,
     initialReadIds: boot.readIds,
     store: store,
-    isOnline: () => ref.read(connectivityProvider).value ?? true,
+    // Awaits the stream's FIRST event (initial checkConnectivity) when no
+    // value has arrived yet — closes the offline-start race. Afterwards the
+    // latest emitted value is used; stream errors degrade to online.
+    isOnline: () async {
+      try {
+        final c = ref.read(connectivityProvider);
+        if (c.hasValue) return c.value!;
+        return await ref.read(connectivityProvider.future);
+      } catch (_) {
+        return true;
+      }
+    },
     debugControls: controls,
   );
 }

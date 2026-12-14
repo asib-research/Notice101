@@ -9,71 +9,13 @@ import 'package:notice_101/core/errors/failures.dart';
 import 'package:notice_101/core/errors/result.dart';
 import 'package:notice_101/core/storage/read_state_store.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
-import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
-import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
+
+import '../../../helpers/fake_notice_repository.dart';
+
 import 'package:notice_101/features/notices/presentation/states/notice_filter.dart';
 import 'package:notice_101/features/notices/presentation/states/notices_state.dart';
 import 'package:notice_101/features/notices/presentation/viewmodels/notices_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-Notice _n(String id, {bool isRead = false}) => Notice(
-  id: id,
-  category: NoticeCategory.general,
-  titleEn: 'T$id',
-  titleBn: 'T$id',
-  bodyEn: 'B$id',
-  bodyBn: 'B$id',
-  publishedAt: '10:00:00',
-  isRead: isRead,
-);
-
-/// Scriptable domain-contract double. Handlers give tests full control over
-/// timing and results; counters verify duplicate-request prevention.
-class FakeNoticeRepository implements NoticeRepository {
-  FakeNoticeRepository([List<Notice>? notices])
-    : _notices = List.of(notices ?? [_n('a'), _n('b', isRead: true), _n('c')]);
-
-  List<Notice> _notices;
-  int fetchCalls = 0;
-  int markReadCalls = 0;
-  int markAllCalls = 0;
-
-  Future<Result<List<Notice>>> Function(bool unreadOnly)? fetchHandler;
-  Future<Result<Notice>> Function(String id)? readHandler;
-  Future<Result<int>> Function()? bulkHandler;
-
-  @override
-  Future<Result<List<Notice>>> fetchNotices({bool unreadOnly = false}) {
-    fetchCalls++;
-    final h = fetchHandler;
-    if (h != null) return h(unreadOnly);
-    final list = unreadOnly
-        ? _notices.where((n) => !n.isRead).toList()
-        : List<Notice>.of(_notices);
-    return Future.value(Success(list));
-  }
-
-  @override
-  Future<Result<Notice>> markNoticeRead(String id) {
-    markReadCalls++;
-    final h = readHandler;
-    if (h != null) return h(id);
-    _notices = [
-      for (final n in _notices) n.id == id ? n.copyWith(isRead: true) : n,
-    ];
-    return Future.value(Success(_notices.firstWhere((n) => n.id == id)));
-  }
-
-  @override
-  Future<Result<int>> markAllNoticesRead() {
-    markAllCalls++;
-    final h = bulkHandler;
-    if (h != null) return h();
-    final updated = _notices.where((n) => !n.isRead).length;
-    _notices = [for (final n in _notices) n.copyWith(isRead: true)];
-    return Future.value(Success(updated));
-  }
-}
 
 ProviderContainer _container(FakeNoticeRepository repo) {
   return ProviderContainer(
@@ -152,8 +94,9 @@ void main() {
       () async {
         final repo = FakeNoticeRepository();
         var fail = true;
-        repo.fetchHandler = (_) async =>
-            fail ? const FailureResult(NetworkFailure()) : Success([_n('x')]);
+        repo.fetchHandler = (_) async => fail
+            ? const FailureResult(NetworkFailure())
+            : Success([fakeNotice('x')]);
         final c = _container(repo);
         addTearDown(c.dispose);
         await _ready(c);
@@ -171,7 +114,10 @@ void main() {
     );
 
     test('refresh keeps data on failure and surfaces loadFailure', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);
@@ -189,9 +135,9 @@ void main() {
   group('filtering & unread count', () {
     test('Unread filter derives visible list; count stays reactive', () async {
       final repo = FakeNoticeRepository([
-        _n('a'),
-        _n('b', isRead: true),
-        _n('c'),
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+        fakeNotice('c'),
       ]);
       final c = _container(repo);
       addTearDown(c.dispose);
@@ -211,7 +157,10 @@ void main() {
 
   group('expansion & optimistic individual read', () {
     test('expanding a read notice does not save', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);
@@ -225,9 +174,9 @@ void main() {
       'expanding unread optimistically reads + retains under Unread',
       () async {
         final repo = FakeNoticeRepository([
-          _n('a'),
-          _n('b', isRead: true),
-          _n('c'),
+          fakeNotice('a'),
+          fakeNotice('b', isRead: true),
+          fakeNotice('c'),
         ]);
         final c = _container(repo);
         addTearDown(c.dispose);
@@ -249,7 +198,10 @@ void main() {
     );
 
     test('collapsing removes temporary visibility', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);
@@ -264,7 +216,10 @@ void main() {
     });
 
     test('leaving Unread filter clears temporary visibility', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);
@@ -279,7 +234,10 @@ void main() {
     test(
       'failed save restores unread + count, keeps expansion, sets Retry',
       () async {
-        final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+        final repo = FakeNoticeRepository([
+          fakeNotice('a'),
+          fakeNotice('b', isRead: true),
+        ]);
         repo.readHandler = (id) async =>
             const FailureResult(ServerFailure(message: 'x'));
         final c = _container(repo);
@@ -300,11 +258,14 @@ void main() {
     );
 
     test('individual retry re-attempts and succeeds', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       var fail = true;
       repo.readHandler = (id) async => fail
           ? const FailureResult(ServerFailure())
-          : Success(_n(id, isRead: true));
+          : Success(fakeNotice(id, isRead: true));
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);
@@ -323,7 +284,10 @@ void main() {
     });
 
     test('consumeSaveFailure clears the one-time effect once', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       repo.readHandler = (id) async => const FailureResult(ServerFailure());
       final c = _container(repo);
       addTearDown(c.dispose);
@@ -341,9 +305,9 @@ void main() {
   group('bulk mark all read', () {
     test('optimistic bulk read + success', () async {
       final repo = FakeNoticeRepository([
-        _n('a'),
-        _n('b', isRead: true),
-        _n('c'),
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+        fakeNotice('c'),
       ]);
       final c = _container(repo);
       addTearDown(c.dispose);
@@ -363,9 +327,9 @@ void main() {
 
     test('bulk failure rolls back only affected (unread) ids', () async {
       final repo = FakeNoticeRepository([
-        _n('a'),
-        _n('b', isRead: true),
-        _n('c'),
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+        fakeNotice('c'),
       ]);
       repo.bulkHandler = () async =>
           const FailureResult(ServerFailure(message: 'x'));
@@ -383,7 +347,10 @@ void main() {
     });
 
     test('bulk retry re-attempts', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       var fail = true;
       repo.bulkHandler = () async =>
           fail ? const FailureResult(NetworkFailure()) : const Success(1);
@@ -401,7 +368,7 @@ void main() {
     });
 
     test('markAllRead with nothing unread is a no-op', () async {
-      final repo = FakeNoticeRepository([_n('a', isRead: true)]);
+      final repo = FakeNoticeRepository([fakeNotice('a', isRead: true)]);
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);
@@ -413,7 +380,10 @@ void main() {
 
   group('concurrency', () {
     test('duplicate individual saves are prevented', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       final gate = Completer<Result<Notice>>();
       repo.readHandler = (id) => gate.future;
       final c = _container(repo);
@@ -426,15 +396,15 @@ void main() {
       n.toggleExpanded('a');
       await pumpEventQueue();
       expect(repo.markReadCalls, 1);
-      gate.complete(Success(_n('a', isRead: true)));
+      gate.complete(Success(fakeNotice('a', isRead: true)));
       await pumpEventQueue();
     });
 
     test('concurrent independent saves both complete', () async {
       final repo = FakeNoticeRepository([
-        _n('a'),
-        _n('b'),
-        _n('c', isRead: true),
+        fakeNotice('a'),
+        fakeNotice('b'),
+        fakeNotice('c', isRead: true),
       ]);
       final gates = <String, Completer<Result<Notice>>>{};
       repo.readHandler = (id) {
@@ -454,9 +424,9 @@ void main() {
       expect(s.unreadCount, 0);
 
       // Ops are serialized: 'b' only reaches the repository after 'a' settles.
-      gates['a']!.complete(Success(_n('a', isRead: true)));
+      gates['a']!.complete(Success(fakeNotice('a', isRead: true)));
       await pumpEventQueue();
-      gates['b']!.complete(Success(_n('b', isRead: true)));
+      gates['b']!.complete(Success(fakeNotice('b', isRead: true)));
       await pumpEventQueue();
       s = c.read(noticesProvider);
       expect(s.pendingOps, isEmpty);
@@ -465,9 +435,9 @@ void main() {
 
     test('bulk failure does not clobber committed individual save', () async {
       final repo = FakeNoticeRepository([
-        _n('a'),
-        _n('b'),
-        _n('c', isRead: true),
+        fakeNotice('a'),
+        fakeNotice('b'),
+        fakeNotice('c', isRead: true),
       ]);
       final readGate = Completer<Result<Notice>>();
       final bulkGate = Completer<Result<int>>();
@@ -477,7 +447,7 @@ void main() {
           readDone = true;
           return readGate.future;
         }
-        return Future.value(Success(_n(id, isRead: true)));
+        return Future.value(Success(fakeNotice(id, isRead: true)));
       };
       repo.bulkHandler = () => bulkGate.future;
       final c = _container(repo);
@@ -487,7 +457,7 @@ void main() {
 
       n.toggleExpanded('a'); // individual pending on 'a'
       n.markAllRead(); // bulk queued behind it
-      readGate.complete(Success(_n('a', isRead: true)));
+      readGate.complete(Success(fakeNotice('a', isRead: true)));
       await pumpEventQueue();
       bulkGate.complete(const FailureResult(ServerFailure()));
       await pumpEventQueue();
@@ -500,12 +470,15 @@ void main() {
     });
 
     test('refresh during pending save preserves optimistic flag', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       final readGate = Completer<Result<Notice>>();
       repo.readHandler = (id) => readGate.future;
       // Server still reports 'a' as unread (GET raced the POST).
       repo.fetchHandler = (_) async =>
-          Success([_n('a'), _n('b', isRead: true)]);
+          Success([fakeNotice('a'), fakeNotice('b', isRead: true)]);
       final c = _container(repo);
       addTearDown(c.dispose);
       await _ready(c);
@@ -517,7 +490,7 @@ void main() {
       var s = c.read(noticesProvider);
       expect(s.notices.firstWhere((x) => x.id == 'a').isRead, isTrue);
 
-      readGate.complete(Success(_n('a', isRead: true)));
+      readGate.complete(Success(fakeNotice('a', isRead: true)));
       await pumpEventQueue();
       s = c.read(noticesProvider);
       expect(s.pendingOps, isEmpty);
@@ -526,7 +499,7 @@ void main() {
     test(
       'overlapping fetches are deduplicated by the in-flight guard',
       () async {
-        final repo = FakeNoticeRepository([_n('a')]);
+        final repo = FakeNoticeRepository([fakeNotice('a')]);
         final gate = Completer<Result<List<Notice>>>();
         repo.fetchHandler = (_) => gate.future;
         final c = _container(repo);
@@ -539,14 +512,17 @@ void main() {
         await c.read(noticesProvider.notifier).refresh();
         expect(repo.fetchCalls, 1);
 
-        gate.complete(Success([_n('a')]));
+        gate.complete(Success([fakeNotice('a')]));
         await pumpEventQueue();
         expect(c.read(noticesProvider).status, NoticesStatus.ready);
       },
     );
 
     test('provider disposal during pending op is safe', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       final gate = Completer<Result<Notice>>();
       repo.readHandler = (id) => gate.future;
       final c = _container(repo);
@@ -554,18 +530,21 @@ void main() {
       c.read(noticesProvider.notifier).toggleExpanded('a');
       await pumpEventQueue();
       c.dispose();
-      gate.complete(Success(_n('a', isRead: true)));
+      gate.complete(Success(fakeNotice('a', isRead: true)));
       await pumpEventQueue(); // must not throw
     });
   });
 
   group('retry context safety', () {
     test('stale individual retry is a no-op after state moved on', () async {
-      final repo = FakeNoticeRepository([_n('a'), _n('b', isRead: true)]);
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
       var fail = true;
       repo.readHandler = (id) async => fail
           ? const FailureResult(ServerFailure())
-          : Success(_n(id, isRead: true));
+          : Success(fakeNotice(id, isRead: true));
       repo.bulkHandler = () async => const Success(1);
       final c = _container(repo);
       addTearDown(c.dispose);
@@ -585,5 +564,112 @@ void main() {
       await pumpEventQueue();
       expect(repo.markReadCalls, 1); // no extra individual save
     });
+  });
+
+  group('Phase 10 correctness regressions', () {
+    test(
+      'stale GET cannot clobber a read committed after it started',
+      () async {
+        final repo = FakeNoticeRepository([
+          fakeNotice('a'),
+          fakeNotice('b', isRead: true),
+        ]);
+        final gate = Completer<Result<List<Notice>>>();
+        repo.fetchHandler = (_) => gate.future;
+        final c = _container(repo);
+        addTearDown(c.dispose);
+        // Initial fetch also goes through the gate — complete it first.
+        c.read(noticesProvider);
+        await pumpEventQueue();
+        gate.complete(
+          Success([fakeNotice('a'), fakeNotice('b', isRead: true)]),
+        );
+        await pumpEventQueue();
+
+        final n = c.read(noticesProvider.notifier);
+        // GET starts BEFORE the save commits...
+        final refreshGate = Completer<Result<List<Notice>>>();
+        repo.fetchHandler = (_) => refreshGate.future;
+        unawaited(n.refresh());
+        await pumpEventQueue();
+        // ...save commits while GET is in flight (pending op then completes)...
+        n.toggleExpanded('a');
+        await pumpEventQueue();
+        // ...and the stale GET (processed pre-commit) reports 'a' unread.
+        refreshGate.complete(
+          Success([fakeNotice('a'), fakeNotice('b', isRead: true)]),
+        );
+        await pumpEventQueue();
+        expect(
+          c.read(noticesProvider).notices.firstWhere((x) => x.id == 'a').isRead,
+          isTrue,
+        );
+      },
+    );
+
+    test('post-commit response loss reconciles via follow-up fetch', () async {
+      final repo = FakeNoticeRepository([
+        fakeNotice('a'),
+        fakeNotice('b', isRead: true),
+      ]);
+      // Server committed the read but the response was lost → failure.
+      // The reconcile GET (2nd fetch) sees the committed flag.
+      repo.readHandler = (id) async =>
+          const FailureResult(ServerFailure(message: 'lost'));
+      repo.fetchHandler = (_) async => Success([
+        fakeNotice('a', isRead: repo.fetchCalls > 1),
+        fakeNotice('b', isRead: true),
+      ]);
+      final c = _container(repo);
+      addTearDown(c.dispose);
+      await _ready(c);
+      c.read(noticesProvider.notifier).toggleExpanded('a');
+      await pumpEventQueue();
+
+      final s = c.read(noticesProvider);
+      // Rollback happened, failure queued, reconcile restored committed read.
+      expect(s.saveFailures, hasLength(1));
+      expect(s.notices.firstWhere((x) => x.id == 'a').isRead, isTrue);
+      expect(repo.fetchCalls, 2); // initial + reconcile
+    });
+
+    test(
+      'back-to-back failures queue separately; retry targets its own op',
+      () async {
+        final repo = FakeNoticeRepository([
+          fakeNotice('a'),
+          fakeNotice('b'),
+          fakeNotice('c', isRead: true),
+        ]);
+        repo.readHandler = (id) async => const FailureResult(ServerFailure());
+        final c = _container(repo);
+        addTearDown(c.dispose);
+        await _ready(c);
+        final n = c.read(noticesProvider.notifier);
+        n.toggleExpanded('a');
+        n.toggleExpanded('b');
+        await pumpEventQueue();
+
+        var s = c.read(noticesProvider);
+        expect(s.saveFailures, hasLength(2));
+        expect(s.saveFailures[0].noticeId, 'a');
+        expect(s.saveFailures[1].noticeId, 'b');
+
+        n.consumeSaveFailure(); // presents oldest ('a')
+        s = c.read(noticesProvider);
+        expect(s.saveFailures, hasLength(1));
+        expect(s.saveFailures.single.noticeId, 'b');
+
+        // Retry the 'b' context specifically — 'a' stays queued & unretried.
+        final bFailure = s.saveFailures.single;
+        n.retrySave(bFailure);
+        await pumpEventQueue();
+        s = c.read(noticesProvider);
+        expect(repo.markReadCalls, 3); // a, b, retried b
+        // 'a' was consumed (presented); retried 'b' failed again → re-queued.
+        expect(s.saveFailures, hasLength(1));
+        expect(s.saveFailures.single.noticeId, 'b');
+      },
+    );
   });
 }

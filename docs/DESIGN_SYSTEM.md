@@ -108,3 +108,63 @@ Rule: one canonical implementation per real responsibility; no speculative wrapp
 - Dark-mode palette values — unspecified by brief; our derived set needs review.
 - Expanded-card transition style (height animation vs instant) — unspecified.
 - Snackbar exact color/position — spec says "dark bottom snackbar".
+
+## 7. Implemented UI Mapping (Phase 10)
+
+Wireframe states → implementation (all on the single `/` route, `NoticesView`):
+
+| Wireframe state | Implementation |
+|---|---|
+| Loading (~5s skeletons) | `NoticeListSkeleton` — 5 `AppSkeleton` rows (rounded-square icon + two text bars), shown for the full GET delay and during refresh. Phase 10.1: `AppSkeleton` is a static `StatelessWidget` (strict stateless rule — placeholders, not shimmer) |
+| Populated list | `NoticeList` + `NoticeCard` — lazy list, stable id keys; unread = bold title + teal "New" chip + unread accent; read = subdued but accessible (not wireframe-faded below contrast) |
+| Header + filters | Bold `notices.title` left; teal `notices.markAllRead` TextButton right (disabled unless `canMarkAllRead`); `NoticeFilterBar` All/Unread chips — selected teal, unselected outlined; Unread badge = reactive `unreadCount` |
+| Empty dataset | `AppEmptyState` (campaign icon, pale teal circle) — only when dataset is truly empty |
+| Error | `AppErrorState` (warning icon, pale error circle) + `AppButton` Retry → `retryLoad`; refresh failures on ready state surface as `AppSnackbar` with Retry → `refresh()` |
+| Caught-up (Unread filter, zero unread, no temp-visible cards) | `AppEmptyState` variant (done-all icon, `notices.caughtUp.*`) — distinct from empty dataset |
+| Save failure | `AppSnackbar` dark snackbar + distinct Retry → `retrySave(SaveFailureInfo)`; individual vs bulk localized messages; queue drained one at a time |
+| Pull-to-refresh | `RefreshIndicator` → `notifier.refresh`; wrapped bodies keep `AlwaysScrollableScrollPhysics` so short/empty lists stay refreshable |
+| Debug controls | `DebugMockControlsButton` (kDebugMode only) → bottom sheet: fail next load once, fail next save once, empty-response toggle, restore-normal. Phase 10.1: sheet is a `ConsumerWidget`; flag changes rebuild via `debugControlsRevisionProvider` |
+
+Component inventory (`features/notices/presentation/`):
+`views/notices_view.dart`; `widgets/{notice_filter_bar, notice_list,
+notice_card, notice_category_icon, notice_expanded_content,
+notice_list_skeleton, debug_mock_controls}.dart`. Core reuse:
+`AppSkeleton`, `AppEmptyState`, `AppErrorState`, `AppButton`, `AppSnackbar`,
+`ResponsiveContainer`.
+
+Deviations from wireframes (justified): read cards keep ≥4.5:1 text contrast
+rather than reproducing faded opacity; category filter chips deferred to
+Phase 12 per approved plan; phone frame/status bar treated as illustration;
+expanded content uses animated height transition (unspecified in spec).
+
+Verification status: widget-tested (15 view tests + app-shell tests); NO
+on-device visual verification performed — flagged for Phase 16 human review.
+
+## 8. Phase 11 Refinement — Theme, Preferences & Accessibility
+
+- Theme tokens: `AppColors.primaryStrong` (teal that holds ≥4.5:1 as text
+  on light surfaces) and the per-theme `accentText` extension token
+  replace raw `colorScheme.primary` for text-level teal; `AppButton`
+  uses `primaryStrong` fill with white label (≥4.5:1). Brand `primary`
+  remains for icon accents and non-text borders. Dark theme uses
+  `darkAccentText` (lighter teal) — light-theme tokens are never reused
+  on dark surfaces.
+- Preferences menu: compact `Icons.tune` popup inside the filter bar —
+  Language (English/বাংলা) + Theme (System default/Light/Dark) with a
+  check mark on the current selection. Wireframe deviation: the menu icon
+  is an addition to the filter row — chosen as the least intrusive
+  control; no new screen or route.
+- Header actions (Mark all read, debug controls) moved from the title row
+  into the filter `Wrap` — same actions, now reflow-safe at 360px and
+  1.5x text scale (the fixed Row overflowed by 6.3px). Documented
+  deviation.
+- Semantics: each card announces "title. time, category. Unread/Read" as
+  a single button node (expanded state included); the visual header is
+  `ExcludeSemantics`-wrapped to avoid duplicate announcements. The
+  Unread chip announces "Unread, N unread notices" with selected state;
+  the badge digit stays visual-only inside the chip (its semantics are
+  intentionally subsumed by the composed chip label). The skeleton list
+  announces "Loading notices".
+- Verified by: WCAG contrast-ratio unit tests (both themes), semantics
+  finder tests, responsive tests (360x640, 800x1280, 740x360 landscape,
+  textScale 1.5, long Bangla title/body). NOT device-verified — Phase 16.

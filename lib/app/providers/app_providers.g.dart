@@ -96,7 +96,7 @@ final class ReadStateStoreProvider
   }
 }
 
-String _$readStateStoreHash() => r'41e6c0d7154da5a0054da46af2a602f3c0c6c5ab';
+String _$readStateStoreHash() => r'cb8a39fa1c737e35b4df99eaee01e6d56dd5d442';
 
 /// Startup hydration: dataset validation + persisted read-id reconciliation.
 /// Failure surfaces as AsyncError → recoverable error state + Retry.
@@ -190,7 +190,7 @@ final class MockHttpAdapterProvider
   }
 }
 
-String _$mockHttpAdapterHash() => r'ffc9f7d01f4f34fdc309a6a342a939951e1bf620';
+String _$mockHttpAdapterHash() => r'df4a682aab88a38b867f9e9e7c9040ab77765240';
 
 /// Dio client bound to the mock adapter. baseUrl is a placeholder — the
 /// adapter answers in-process; no real network exists.

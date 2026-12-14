@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -251,6 +252,37 @@ void main() {
       online = true;
       final res = await d.get<Map<String, Object?>>('/notices');
       expect((res.data!['notices'] as List), hasLength(12));
+    });
+
+    test('async isOnline probe is awaited before the first request', () async {
+      // Simulates connectivity_plus initial detection: the probe resolves
+      // asynchronously and must gate the request (offline-start race fix).
+      final gate = Completer<bool>();
+      final adapter = MockHttpAdapter(
+        notices: dataset,
+        getDelay: Duration.zero,
+        postDelay: Duration.zero,
+        isOnline: () => gate.future,
+      );
+      final d = _dioFor(adapter);
+      addTearDown(d.close);
+
+      var responded = false;
+      final pending = d.get('/notices').then((_) => responded = true);
+      await pumpEventQueue();
+      expect(responded, isFalse); // request blocked on connectivity probe
+
+      gate.complete(false);
+      await expectLater(
+        pending,
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.type,
+            'type',
+            DioExceptionType.connectionError,
+          ),
+        ),
+      );
     });
   });
 }

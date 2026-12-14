@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
+import 'providers/theme_mode_provider.dart';
 import 'routes/app_router.dart';
 
 class Notice101App extends ConsumerWidget {
@@ -15,6 +16,7 @@ class Notice101App extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(appThemeModeProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => 'app.title'.tr(),
       localizationsDelegates: [
@@ -27,6 +29,7 @@ class Notice101App extends ConsumerWidget {
       locale: context.locale,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
       routerConfig: router,
     );
   }

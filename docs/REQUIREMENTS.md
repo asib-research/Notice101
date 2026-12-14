@@ -72,6 +72,13 @@ kindly. English + Bangla, light + dark themes, mock API only.
 - Screenshots of every screen on one phone + 30-second screen recording.
 - Unread obvious without relying on color alone.
 - No raw errors/stack traces in UI; failed save "rolls back kindly".
+- **Strict stateless UI (Phase 10.1 owner mandate):** all project-owned widgets
+  are `StatelessWidget`/`ConsumerWidget`; no `StatefulWidget`, `State`/
+  `ConsumerState`, `StatefulBuilder`, hook widgets, `setState`, widget-local
+  mutable state, or widget-owned lifecycle/controller management. Riverpod is
+  the sole state mechanism. Enforced by
+  `test/architecture/stateless_ui_compliance_test.dart`. This supersedes all
+  earlier lifecycle-based exceptions.
 
 ## 5. Mandatory Stack & Deliverables (official)
 
@@ -107,25 +114,25 @@ AI_USAGE_LOG.md · screenshots of every state on one phone · 30s recording.
 
 | Req | Source | Priority | Planned implementation | Verification | Status |
 |-----|--------|----------|------------------------|--------------|--------|
-| FR01 | Brief p.3 | Must | features/notices/data: Dio + mock adapter/interceptor, repository | Unit + widget tests | Pending |
-| FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Done state layer (Phase 09); UI pending Phase 10 |
-| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Done state layer (Phase 09); UI pending Phase 10 |
-| FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Done state layer (Phase 09); UI pending Phase 10 |
+| FR01 | Brief p.3 | Must | features/notices/data: Dio + mock adapter/interceptor, repository | Unit + widget tests | Done (Phases 07–10; device/integration pending Phase 13) |
+| FR02 | Brief p.3 | Must | Filter chips + derived unread count provider | Unit + widget | Done (Phase 10) |
+| FR03 | Brief p.2 | Must | RefreshIndicator → notifier refresh | Widget + integration | Done (Phase 10; device pending Phase 13) |
+| FR04 | Brief p.2–3 | Must | Expanded-id state, animated card expansion | Widget tests | Done (Phase 10) |
 | FR05 | Brief p.2 | Must | Optimistic notifier update before save | Unit tests | Done (Phase 09) |
 | FR06 | Brief p.3 | Must | Bulk optimistic update | Unit tests | Done (Phase 09) |
 | FR07 | Brief p.2–3 | Must | Snapshot/rollback per affected IDs | Unit tests | Done (Phase 09) |
-| FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Pending (Phase 10/11) |
+| FR08 | Brief p.2 | Must | AppSnackbar + retry callback, localized | Widget tests | Done (Phase 10) |
 | FR09 | Brief p.3 | Must | Pending-op set, guards in notifier | Unit tests | Done (Phase 09) |
 | FR10 | Brief p.3 | Must | SharedPreferences read-flags store, hydration | Unit + integration | Done (Phase 08; device restart pending Phase 13) |
-| FR11 | Brief p.2 | Must | Skeleton list during initial load (~5s) | Widget + integration | Pending |
-| FR12 | Brief p.2 | Must | AppEmptyState | Widget tests | Pending |
-| FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Pending |
-| FR14 | Brief p.2 | Must | Unread-filter empty variant | Widget tests | Pending |
-| FR15 | Brief p.3 | Must | DebugFlags (failNextLoad/failNextSave/empty) | Unit tests | Controls wired via debugFlagsProvider (Phase 09); debug UI toggle pending |
+| FR11 | Brief p.2 | Must | Skeleton list during initial load (~5s) | Widget + integration | Done (Phase 10; on-device timing pending Phase 13) |
+| FR12 | Brief p.2 | Must | AppEmptyState | Widget tests | Done (Phase 10) |
+| FR13 | Brief p.2 | Must | AppErrorState + connectivity-aware failure | Widget + integration | Done (Phase 10; device pending Phase 13) |
+| FR14 | Brief p.2 | Must | Unread-filter empty variant | Widget tests | Done (Phase 10) |
+| FR15 | Brief p.3 | Must | DebugFlags (failNextLoad/failNextSave/empty) | Unit tests | Done (Phase 10 — debug-only controls sheet wired to same MockDebugControls instance) |
 | FR16 | Brief p.3 | Must | assets/data/notices.json (12 records) | Data validation test | Done (Phase 07) |
-| FR17 | Brief p.3 | Must | easy_localization en/bn assets | Widget tests | Pending |
-| FR18 | Brief p.3 | Must | ThemeData light/dark token sets | Widget tests | Pending |
-| FR19 | Brief p.3 | Must | Architecture per MP §5–6 | Analyze + review | Pending |
+| FR17 | Brief p.3 | Must | easy_localization en/bn assets | Widget tests | Done (Phase 10; comprehensive pass Phase 11) |
+| FR18 | Brief p.3 | Must | ThemeData light/dark token sets | Widget tests | Done (Phase 10; refinement Phase 11/16) |
+| FR19 | Brief p.3 | Must | Architecture per MP §5–6 | Analyze + review | In progress — compliant through Phase 10; final review Phase 13 |
 | BF01–03 | Brief p.3 | Optional | Post-core, prioritized BF01 | — | Pending |
 
 Official requirements are preserved verbatim above; §6 ACs and the "Planned implementation"
@@ -143,3 +150,36 @@ through `noticesProvider` (filtering, derived unread count, expansion,
 optimistic individual + bulk saves, targeted rollback, pending-op guards,
 refresh merge, retry context). UI rendering, snackbar (FR08), skeleton (FR11),
 empty/error/caught-up views (FR12–FR14) remain Pending for Phase 10+.
+
+Phase 10 progress note (UI implemented — widget-verified, device pending):
+BootstrapView replaced by NoticesView on the single `/` route. All wireframe
+states render: loading skeletons (FR11), populated list, empty (FR12), error +
+Retry (FR13), caught-up (FR14); filters + reactive badge (FR02), pull-to-
+refresh (FR03), in-place expansion + optimistic read (FR04/FR05), bulk read
+(FR06), rollback + snackbar Retry (FR07/FR08), debug controls (FR15), EN/BN +
+light/dark (FR17/FR18). Phase 09 correctness review fixes applied (async
+connectivity probe, read-flag merge, save-failure queue + reconcile). Remaining
+device-level verification: real 5s skeleton timing, process restart, screen
+recording — Phase 13; comprehensive localization/a11y refinement — Phase 11.
+
+Phase 10.1 progress note (corrective refactor — no functional change):
+mandatory strict-stateless architecture applied project-wide. Violations
+found and fixed: `NoticesView` (ConsumerStatefulWidget + listenManual
+effect drain → ConsumerWidget + declarative `ref.listen`),
+`_DebugControlsSheet` (ConsumerStatefulWidget + setState → ConsumerWidget
++ `debugControlsRevisionProvider`), `AppSkeleton` (StatefulWidget +
+AnimationController shimmer → static StatelessWidget). Automated
+compliance test added; all 149 tests pass; analyze clean.
+
+Phase 11 progress note (localization/theme/a11y refinement —
+widget-verified, device pending): complete EN/BN chrome including a
+preferences menu (language + system/light/dark theme via
+`appThemeModeProvider`, session-scoped); all 12 bilingual notices render
+per locale with expansion, temp-visible Unread cards, pending ops and
+fetch counts preserved across switches (zero refetches); locale-aware
+HH:mm:ss via `MaterialLocalizations`; WCAG-AA contrast tokens
+(`primaryStrong`, `accentText`) + composed semantics (card label,
+unread-count chip, loading/badge labels); responsive reflow — header
+actions moved into the filter Wrap (fixes 360px/1.5x overflow); +10 tests
+(159 cumulative) all pass; analyze/format clean; strict-stateless
+compliance holds.

@@ -3036,6 +3036,9 @@ Legend: **Phase** = controlled development phase the prompt authorized.
   hydration with dataset validation + obsolete-id reconcile. 21 new tests
   (7 store + 14 persistence); cumulative 91 pass; analyze clean.
 - **Human review:** pending owner confirmation.
+
+## Entry 011 — Phase 09 Authorization
+
 > # Phase 09 — Riverpod Providers & Notices State Management
 >
 > Execute Phase 09 only under the acknowledged Master Development Instructions and approved architecture.
@@ -3412,6 +3415,1016 @@ Legend: **Phase** = controlled development phase the prompt authorized.
   merge, _fetchInFlight/_fetchEpoch guards, retryLoad/retrySave/consumeSaveFailure.
   Derived visibleNotices/unreadCount providers. 25 new notifier/composition
   tests; cumulative 116 pass; analyze clean; codegen 9 outputs.
+- **Human review:** pending owner confirmation.
+
+## Entry 012 — Phase 10 Authorization
+
+> # Phase 10 — Wireframe-Based Notices UI Implementation
+> 
+> Execute Phase 10 only under the acknowledged Master Development Instructions and approved architecture.
+> 
+> Phase 09 is accepted based on reported verification, subject to the targeted correctness review below.
+> 
+> ## 1. Design Source of Truth
+> 
+> Follow this priority:
+> 
+> 1. Original Assessment Brief.pdf requirements.
+> 2. Original wireframes on pages 1 and 2.
+> 3. Approved DESIGN_SYSTEM.md and technical decisions.
+> 4. Master Development Instructions.
+> 
+> Implement the actual Notices application, not a generic notice-board redesign.
+> 
+> If original wireframe pixels are inaccessible, follow the approved visual specifications below and explicitly report the visual-verification limitation.
+> 
+> Never claim pixel-perfect fidelity without visual evidence.
+> 
+> ## 2. Targeted Phase 09 Correctness Review
+> 
+> Before UI integration, inspect and resolve only necessary correctness issues:
+> 
+> - Initial connectivity must be established before the first mock request; avoid an offline-start race.
+> - A stale GET response must not overwrite read flags committed after that GET started, even when the corresponding pending operation has already completed.
+> - Cancellation or response loss after persistence commit must not trigger an incorrect rollback.
+> - One-time save failure effects and Retry contexts must remain correctly associated with their operations.
+> - Temporary expanded-read visibility must not leak across filter changes.
+> 
+> Add focused regression tests where existing coverage is insufficient.
+> 
+> Keep fixes minimal. Do not redesign the provider graph or introduce speculative concurrency abstractions.
+> 
+> ## 3. Architecture & Engineering
+> 
+> Maintain Feature-First Clean Architecture, MVVM-style presentation, SOLID, DRY, KISS, YAGNI, SoC, SSOT, explicit DI, immutability, and high cohesion.
+> 
+> Use generated Riverpod providers and existing NoticesNotifier.
+> 
+> Screens and feature widgets must never import concrete data-layer implementations.
+> 
+> Prefer ConsumerWidget and stateless components. Stateful widgets require legitimate lifecycle justification.
+> 
+> Reuse the existing design tokens, themes, responsive foundation, Failure contracts, and global reusable components.
+> 
+> No duplicated business logic in widgets.
+> 
+> ## 4. Single-Screen Application
+> 
+> Replace BootstrapView with the actual NoticesView.
+> 
+> - Preserve the single GoRouter route `/`.
+> - Remove obsolete temporary bootstrap UI and references.
+> - Retain application bootstrap, localization, ProviderScope, and theme integration.
+> - No separate notice detail screen.
+> - No additional navigation routes.
+> 
+> All required wireframes represent states of the same screen.
+> 
+> ## 5. Visual Design
+> 
+> Reproduce the original wireframe's visual hierarchy:
+> 
+> - Calm, clear, scannable appearance.
+> - Clean light background.
+> - Bold Notices heading aligned left.
+> - Teal Mark all read action aligned right.
+> - Compact rounded filter chips.
+> - Vertically arranged notice cards.
+> - Thin neutral card borders.
+> - Rounded corners.
+> - Pale teal category-icon containers.
+> - Strong unread titles.
+> - Muted timestamp/category metadata.
+> - Teal New indicator.
+> - Visually subdued but accessible read cards.
+> 
+> Use the official suggested palette:
+> 
+> - Primary: #0891B2
+> - Accent surface: #E6F6FA
+> - Foreground: #0F2530
+> - Error: #E5484D
+> 
+> Use existing centralized design tokens and semantic light/dark colors.
+> 
+> Do not add unrequested branding, illustrations, gradients, heavy shadows, bottom navigation, drawers, search, authentication, dashboard, or settings screens.
+> 
+> The phone frame and sample status bar shown in the PDF are reference illustrations, not application widgets.
+> 
+> ## 6. Header & Filters
+> 
+> Implement:
+> 
+> - Localized Notices heading.
+> - Localized Mark all read action.
+> - All filter chip.
+> - Unread filter chip with reactive unread count badge.
+> 
+> Selected chip uses teal styling; unselected chip uses neutral outlined styling.
+> 
+> Use Wrap or an equivalent responsive layout.
+> 
+> Bind filter selection and unread count directly to existing derived Riverpod state.
+> 
+> Disable or guard Mark all read when unavailable, already caught up, or conflicting with an active operation.
+> 
+> Category chips shown in the reference remain deferred to Phase 12.
+> 
+> ## 7. Notice List & Cards
+> 
+> Implement canonical feature components according to the approved architecture, including justified components such as:
+> 
+> - NoticesView
+> - NoticeFilterBar
+> - NoticeList
+> - NoticeCard
+> - NoticeCategoryIcon
+> - NoticeExpandedContent
+> - NoticeListSkeleton
+> 
+> Use lazy list rendering, stable notice ID keys, and targeted Riverpod subscriptions where useful.
+> 
+> Each card displays:
+> 
+> - Category icon.
+> - Localized notice title.
+> - Localized time and category metadata.
+> - New indicator for unread notices.
+> - Appropriate read/unread visual treatment.
+> 
+> Use the actual 12-notice dataset. Do not replace it with wireframe sample content.
+> 
+> Format raw HH:mm:ss using the approved locale-aware time representation. Do not invent relative dates such as Yesterday or 2 h ago without date information.
+> 
+> Declare intl as a compatible direct dependency if directly imported.
+> 
+> ## 8. In-Place Expansion & Optimistic Read
+> 
+> Bind card interactions to existing notifier operations.
+> 
+> On tapping an unread notice:
+> 
+> - Expand the card in place.
+> - Display the complete localized body.
+> - Immediately remove the New indicator.
+> - Immediately decrement unread count.
+> - Preserve surrounding list order.
+> - Execute the existing optimistic save flow.
+> 
+> Already-read notices expand without another save request.
+> 
+> Repeated taps must not create duplicate requests.
+> 
+> Under the Unread filter, retain the expanded read notice temporarily until collapsed or the filter changes.
+> 
+> On failure, restore unread appearance and count while preserving readable expanded content.
+> 
+> No separate detail route, dialog, or bottom sheet for notice content.
+> 
+> ## 9. Save Failure & Retry
+> 
+> Integrate existing one-time UI effect contracts with AppSnackbar.
+> 
+> Match the reference's compact dark snackbar and visually distinct Retry action.
+> 
+> Provide localized, friendly messages for individual and bulk save failures.
+> 
+> Retry must invoke the correct failed operation.
+> 
+> Consume effects safely without losing Retry context or repeatedly showing snackbars during rebuilds.
+> 
+> Never display raw exceptions, HTTP status codes, stack traces, or internal failure identifiers.
+> 
+> ## 10. Loading State
+> 
+> Match the original loading wireframe:
+> 
+> - Notices heading.
+> - Five skeleton rows.
+> - Rounded square icon placeholders.
+> - Two horizontal text placeholders per row.
+> - Consistent spacing and alignment.
+> 
+> Reuse AppSkeleton.
+> 
+> Display skeletons throughout the configured five-second initial GET delay.
+> 
+> Support refresh skeletons according to the approved state model.
+> 
+> Avoid artificial extra loading delays, flicker, or indefinite loading.
+> 
+> Respect reduced-motion accessibility preferences where supported.
+> 
+> ## 11. Empty State
+> 
+> Match the original empty wireframe:
+> 
+> - Centered pale teal circular icon surface.
+> - Notice/megaphone icon.
+> - Localized No notices yet heading.
+> - Localized supporting message explaining where future notices appear.
+> 
+> Reuse AppEmptyState.
+> 
+> Show this state only for an actually empty dataset.
+> 
+> Keep pull-to-refresh available.
+> 
+> ## 12. Error State
+> 
+> Match the original error wireframe:
+> 
+> - Centered pale error-colored circular icon surface.
+> - Warning icon.
+> - Localized Couldn't load notices heading.
+> - Friendly localized supporting message.
+> - Compact teal Retry button.
+> 
+> Reuse AppErrorState and AppButton.
+> 
+> Connect Retry to the existing load retry operation.
+> 
+> Handle initial fetch, initialization, and connectivity failures without exposing internal errors.
+> 
+> Use appropriate failure-specific supporting text where necessary.
+> 
+> ## 13. Caught-Up State
+> 
+> Implement the friendly Unread-filter caught-up state.
+> 
+> - Localized You're all caught up message.
+> - Calm visual treatment consistent with the design system.
+> - All/Unread filters remain accessible.
+> - User can return to All notices.
+> - Pull-to-refresh remains available.
+> 
+> Do not confuse zero unread notices with an empty dataset.
+> 
+> Do not display caught-up while temporarily retained expanded notices remain visible.
+> 
+> ## 14. Pull-to-Refresh
+> 
+> Integrate the existing refresh operation using Flutter's supported refresh component.
+> 
+> Ensure:
+> 
+> - Refresh works for populated, empty, and caught-up lists.
+> - Short lists remain refreshable.
+> - Refresh completion follows actual asynchronous operation completion.
+> - Existing optimistic and committed read flags remain consistent.
+> - Duplicate refresh requests are guarded.
+> - Refresh errors remain recoverable.
+> 
+> Avoid nested scrolling conflicts.
+> 
+> ## 15. Debug Demonstration Controls
+> 
+> Implement a compact, unobtrusive debug-only control surface connected to the same MockDebugControls instance used by the repository.
+> 
+> Support:
+> 
+> - Fail next load once.
+> - Fail next save once.
+> - Empty-response mode.
+> 
+> Provide an obvious way to restore normal mock behavior.
+> 
+> Do not create an additional application route.
+> 
+> Keep controls out of normal release UI and avoid accidental activation during normal use.
+> 
+> Document how to demonstrate loading, empty, error, and rollback states.
+> 
+> ## 16. Localization & Theme Integration
+> 
+> All user-facing text introduced in this phase must use EasyLocalization.
+> 
+> Maintain synchronized EN/BN translation keys.
+> 
+> Render notice content according to the active locale.
+> 
+> Use existing light/dark themes and semantic colors.
+> 
+> No hard-coded user-facing text.
+> 
+> Phase 11 remains responsible for comprehensive localization, theme switching, and accessibility refinement.
+> 
+> ## 17. Responsive & Accessible Layout
+> 
+> Support:
+> 
+> - Small and large phones.
+> - Tablets.
+> - Portrait and landscape.
+> - Safe areas.
+> - Existing maximum content width.
+> - Long English and Bangla titles/bodies.
+> - Text scaling.
+> - Accessible touch targets.
+> - Screen-reader labels.
+> - Read/unread and expanded/collapsed semantics.
+> 
+> Unread status must be distinguishable without color alone.
+> 
+> Do not use fixed card heights that truncate localized content.
+> 
+> Maintain readable contrast for read cards rather than blindly reproducing the wireframe's faded opacity.
+> 
+> ## 18. Focused UI Tests
+> 
+> Add meaningful widget tests using existing provider overrides and deterministic timing.
+> 
+> Cover:
+> 
+> - Initial loading skeletons.
+> - Populated notice list.
+> - Empty dataset.
+> - Error and Retry.
+> - All/Unread filtering.
+> - Reactive unread badge.
+> - In-place expansion.
+> - Optimistic read appearance.
+> - Individual save failure and snackbar Retry.
+> - Bulk read and rollback.
+> - Temporary expanded-read visibility.
+> - Caught-up state.
+> - Pull-to-refresh.
+> - Duplicate tap protection.
+> - Debug controls.
+> - Basic responsive and localization rendering.
+> 
+> Use bounded pump durations for animated skeletons.
+> 
+> Avoid unnecessary real-time delays and meaningless coverage-padding tests.
+> 
+> Comprehensive integration and device verification remain scheduled for Phase 13.
+> 
+> ## 19. Documentation
+> 
+> Update relevant sections of:
+> 
+> - docs/ARCHITECTURE.md
+> - docs/DESIGN_SYSTEM.md
+> - docs/REQUIREMENTS.md
+> - docs/PROJECT_ANALYSIS.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/AI_USAGE_LOG.md
+> 
+> Document actual feature widgets, screen-state mapping, design decisions, correctness fixes, debug demonstration instructions, and verification results.
+> 
+> Append this prompt verbatim to the AI usage log.
+> 
+> Record any deviations from the original wireframes and their justification.
+> 
+> Do not claim visual or device verification that was not performed.
+> 
+> ## 20. Verification
+> 
+> Use Windows-native FVM commands.
+> 
+> Run:
+> 
+> - Dependency resolution only if required.
+> - Code generation only if annotated sources changed.
+> - Formatting of affected Dart files.
+> - Architecture/import-boundary review.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+> 
+> If the existing environment supports actual application rendering without additional setup, perform one focused debug smoke run.
+> 
+> Do not repeatedly build or launch the application.
+> 
+> Report new UI test count, correctness regression test count, cumulative test count, and actual analyzer results.
+> 
+> ## 21. Restrictions
+> 
+> - Core Notices UI and necessary correctness fixes only.
+> - No optional category filters, swipe/undo, or attachments.
+> - No additional application screens.
+> - No unnecessary architecture redesign.
+> - No unrelated dependencies.
+> - No SDK or environment changes.
+> - No real backend or network requests.
+> - No release APK/AAB builds.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 11.
+> 
+> ## 22. Acceptance Criteria
+> 
+> - BootstrapView removed.
+> - Actual NoticesView integrated with the single route.
+> - All six original wireframe states implemented.
+> - Caught-up state implemented.
+> - All/Unread filters and reactive unread count functional.
+> - Individual and bulk optimistic reads functional.
+> - In-place expansion functional.
+> - Rollback and snackbar Retry functional.
+> - Pull-to-refresh functional.
+> - Debug demonstration controls functional.
+> - Existing persistence and concurrency guarantees preserved.
+> - EN/BN and light/dark integration maintained.
+> - Centralized design system reused.
+> - Architecture boundaries preserved.
+> - All tests pass and zero analyzer issues.
+> - Documentation and AI usage log updated.
+> - No unauthorized feature implementation.
+> 
+> Return the concise Master Prompt phase completion report.
+> 
+> Include actual UI file tree, component inventory, wireframe-state coverage, correctness review findings, test results, visual verification status, and remaining limitations.
+> 
+> Stop and wait for Phase 11 authorization.
+
+- **Outcome:** Phase 09 correctness review applied: adapter `isOnline` probe is
+  now async (`FutureOr<bool>`) so initial connectivity resolves before the first
+  mock request (offline-start race closed); notifier `_mergeReadFlags` OR-merges
+  read flags so a stale GET cannot clobber flags committed after it started;
+  `saveFailure` became a `saveFailures` queue (`SaveFailureInfo`,
+  `consumeSaveFailure()`, `retrySave([SaveFailureInfo?])`) keeping one-time
+  effects associated with their operations; `_reconcileAfterSaveFailure()`
+  reconciles uncertain commits. BootstrapView removed — single `/` route now
+  renders NoticesView. Feature widgets: NoticeFilterBar, NoticeList,
+  NoticeCard, NoticeCategoryIcon, NoticeExpandedContent, NoticeListSkeleton,
+  plus core AppEmptyState/AppErrorState/AppSnackbar/AppSkeleton reuse and a
+  debug-only MockDebugControls sheet (kDebugMode-gated, same controls
+  instance). All six wireframe states + caught-up implemented; EN/BN keys
+  synchronized; HH:mm:ss formatted locale-aware via MaterialLocalizations
+  (no intl import needed).
+  Widget suite: 15 view tests + app-shell tests; correctness regression tests
+  added (async probe, merge, failure queue). Test-infra fixes: FileSyncAssetLoader
+  for reliable multi-mount EasyLocalization, connectivity override in app
+  tests, asset-cache priming for second testWidgets mounts. Cumulative 136
+  tests pass; `fvm flutter analyze` clean. Visual verification: NOT performed
+  on device — wireframe fidelity approximated from approved spec, flagged for
+  Phase 16 human review.
+- **Human review:** pending owner confirmation.
+
+## Entry 013 — Phase 10.1 Authorization
+
+> # Phase 10.1 — Strict Stateless Architecture Refactoring & Compliance
+> 
+> Execute this corrective sub-phase only.
+> 
+> Phase 10 is accepted based on reported verification.
+> 
+> The project owner has established a new mandatory architectural constraint: follow the TaskNext project's strict stateless UI principle, using Riverpod for application state management.
+> 
+> This instruction supersedes all previous permissions to implement project-owned stateful widgets, including lifecycle-based exceptions.
+> 
+> ## 1. Mandatory Stateless Architecture
+> 
+> All project-owned UI widgets must use StatelessWidget or ConsumerWidget.
+> 
+> The following are prohibited throughout project-owned application code:
+> 
+> - StatefulWidget
+> - ConsumerStatefulWidget
+> - State<T> subclasses
+> - ConsumerState subclasses
+> - StatefulBuilder
+> - HookWidget and HookConsumerWidget
+> - setState()
+> - Manual widget-local mutable state
+> - Widget lifecycle methods used to manage application state
+> 
+> No exceptions for animations, controllers, subscriptions, snackbar effects, or debug controls.
+> 
+> Flutter SDK and third-party package internal implementations are exempt.
+> 
+> Do not modify third-party source code.
+> 
+> Riverpod providers, Notifiers, services, and other legitimate non-widget state owners remain permitted.
+> 
+> ## 2. Full Project Audit
+> 
+> Inspect the entire project-owned lib/ directory, not only the files mentioned in previous reports.
+> 
+> Identify:
+> 
+> - Stateful widget implementations.
+> - Local mutable UI state.
+> - Widget-owned lifecycle responsibilities.
+> - Controllers and subscriptions.
+> - Manual provider listeners.
+> - Animation lifecycle management.
+> - Any indirect violations of the strict stateless rule.
+> 
+> Inspect generated code only for relevant integration concerns. Do not manually modify generated files.
+> 
+> Report every actual violation and its resolution.
+> 
+> ## 3. NoticesView Refactoring
+> 
+> Refactor NoticesView from ConsumerStatefulWidget to ConsumerWidget.
+> 
+> Replace listenManual and widget-owned effect-drain lifecycle management with supported declarative Riverpod listening.
+> 
+> Preserve:
+> 
+> - One-time snackbar effects.
+> - FIFO save-failure handling.
+> - Correct individual/bulk Retry contexts.
+> - Safe effect consumption.
+> - No duplicate snackbars.
+> - No lost failure events.
+> - No stale Retry actions.
+> - Safe provider disposal.
+> - Existing optimistic update and rollback behavior.
+> 
+> Use the installed Riverpod version's supported ref.listen mechanism or another justified declarative Riverpod solution.
+> 
+> Do not trigger unsafe state mutations during widget build.
+> 
+> Do not introduce global mutable state, manual Singletons, or a second state-management framework.
+> 
+> ## 4. AppSkeleton Refactoring
+> 
+> Inspect the existing AppSkeleton implementation.
+> 
+> If StatefulWidget or widget-owned AnimationController remains, refactor it into a stateless component.
+> 
+> Preserve:
+> 
+> - Five-row notice skeleton layout.
+> - Existing theme-driven skeleton colors.
+> - Loading visibility throughout the configured five-second delay.
+> - Responsive layout.
+> - Reduced-motion accessibility.
+> - Consistent light/dark appearance.
+> 
+> Prefer a simple stateless skeleton if animation is unnecessary.
+> 
+> If animation is retained, use an appropriate existing declarative Flutter primitive without project-owned stateful widgets or unnecessary dependencies.
+> 
+> Do not move animation controllers into Riverpod merely to satisfy the stateless rule.
+> 
+> The original assessment requires skeleton placeholders, not a mandatory shimmer animation.
+> 
+> ## 5. Remaining Widget Refactoring
+> 
+> Audit and refactor all other violations, including any found in:
+> 
+> - Application root.
+> - Global reusable widgets.
+> - Notice cards.
+> - Filter controls.
+> - Expanded content.
+> - Debug controls and sheets.
+> - Loading, empty, error, and caught-up states.
+> 
+> Use Riverpod for mutable application and presentation state.
+> 
+> Keep ephemeral framework-managed behavior within appropriate Flutter SDK primitives.
+> 
+> Do not create unnecessary providers for static values or purely visual calculations.
+> 
+> ## 6. Preserve Existing Functionality
+> 
+> This is an architectural refactoring, not a feature-development phase.
+> 
+> Preserve:
+> 
+> - Existing wireframe-based visual design.
+> - Single-route navigation.
+> - All six required UI states and caught-up state.
+> - EN/BN localization.
+> - Light/dark themes.
+> - All/Unread filters.
+> - Reactive unread count.
+> - In-place expansion.
+> - Optimistic individual and bulk reads.
+> - Targeted rollback.
+> - Retry behavior.
+> - Pull-to-refresh.
+> - Persistent read state.
+> - Connectivity behavior.
+> - Debug demonstration controls.
+> - Existing architecture boundaries.
+> 
+> No functional regressions or unnecessary UI redesign.
+> 
+> ## 7. Automated Architecture Compliance
+> 
+> Add a focused automated architecture compliance test under the appropriate test/architecture/ directory.
+> 
+> Scan all project-owned Dart application source files under lib/.
+> 
+> Detect prohibited stateful widget declarations, inheritance, and setState usage.
+> 
+> Cover direct and indirect project-owned stateful implementations where practical.
+> 
+> Avoid false positives from comments, string literals, and legitimate Riverpod state APIs.
+> 
+> Do not claim that a simple regex proves complete architectural compliance.
+> 
+> Combine automated enforcement with a focused source review.
+> 
+> Ensure future violations fail the compliance test.
+> 
+> ## 8. Regression Tests
+> 
+> Update affected tests and add focused coverage where necessary.
+> 
+> Verify:
+> 
+> - Stateless NoticesView rendering.
+> - Stateless AppSkeleton rendering.
+> - One-time snackbar effects.
+> - Multiple queued save failures.
+> - Correct Retry association.
+> - No repeated effects after rebuilds.
+> - Provider disposal safety.
+> - Existing loading and optimistic update behavior.
+> - Strict architecture compliance.
+> 
+> Preserve all existing valid tests.
+> 
+> Do not remove tests merely to obtain a passing result.
+> 
+> ## 9. Documentation
+> 
+> Update relevant sections of:
+> 
+> - docs/ARCHITECTURE.md
+> - docs/DESIGN_SYSTEM.md
+> - docs/REQUIREMENTS.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/AI_USAGE_LOG.md
+> 
+> Record the new mandatory project-wide stateless architecture constraint.
+> 
+> Explicitly supersede earlier lifecycle-based StatefulWidget exceptions.
+> 
+> Record actual violations, refactoring decisions, architecture enforcement, and verification results.
+> 
+> Append this prompt verbatim to the AI usage log.
+> 
+> Preserve historical prompts and decisions; do not rewrite AI usage history.
+> 
+> ## 10. Verification
+> 
+> Use Windows-native FVM commands.
+> 
+> Perform:
+> 
+> - Full project-owned widget architecture audit.
+> - Formatting of affected Dart files.
+> - Code generation only if required.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+> 
+> Run the architecture compliance test as part of the full test suite.
+> 
+> Report actual results without redundant verification commands.
+> 
+> ## 11. Restrictions
+> 
+> - Stateless architecture refactoring only.
+> - No optional features.
+> - No new application screens.
+> - No unnecessary dependencies.
+> - No unrelated architecture redesign.
+> - No SDK or environment changes.
+> - No APK/AAB builds.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 11.
+> 
+> ## 12. Acceptance Criteria
+> 
+> - Zero project-owned StatefulWidget implementations.
+> - Zero project-owned ConsumerStatefulWidget implementations.
+> - Zero project-owned State or ConsumerState subclasses.
+> - Zero StatefulBuilder usage.
+> - Zero HookWidget or HookConsumerWidget usage.
+> - Zero setState calls.
+> - All project-owned UI widgets use StatelessWidget or ConsumerWidget.
+> - Riverpod remains the sole application state-management solution.
+> - NoticesView and AppSkeleton comply.
+> - Existing UI behavior preserved.
+> - Automated architecture compliance test passes.
+> - All regression tests pass.
+> - Zero analyzer issues.
+> - Documentation and AI usage log updated.
+> 
+> Return the concise Master Prompt phase completion report.
+> 
+> Additionally include:
+> 
+> - Stateful violations found before refactoring.
+> - Files refactored.
+> - Replacement architecture for each violation.
+> - Final prohibited-pattern counts.
+> - Architecture compliance test result.
+> - New and cumulative test counts.
+> - Any remaining limitations.
+> 
+> Stop and wait for Phase 11 authorization.
+
+- **Outcome:** Full lib/ audit found exactly 3 violation sites —
+  `NoticesView` (ConsumerStatefulWidget + listenManual effect drain),
+  `_DebugControlsSheet` (ConsumerStatefulWidget + 4× setState), and
+  `AppSkeleton` (StatefulWidget + AnimationController shimmer). All other
+  project widgets were already StatelessWidget/ConsumerWidget; no other
+  controllers, subscriptions, or lifecycle hooks existed. Refactored:
+  NoticesView → ConsumerWidget with declarative `ref.listen` (identity-diff
+  save-failure presentation + consume, identical-diff load-failure
+  snackbar); _DebugControlsSheet → ConsumerWidget backed by new generated
+  `debugControlsRevisionProvider`; AppSkeleton → static StatelessWidget
+  (shimmer removed per mandate — placeholders suffice). New automated
+  enforcement: test/architecture/stateless_ui_compliance_test.dart (13
+  checks: prohibited declarations/subclasses/setState/lifecycle/ticker
+  mixins/controllers/listenManual + sanitizer sanity). Codegen: 1 new
+  provider output. Cumulative 149 tests — ALL PASS; analyze clean;
+  format clean. No functional changes; all widget tests pass unmodified.
+- **Human review:** pending owner confirmation.
+
+## Entry 014 — Phase 11 Authorization
+
+> # Phase 11 â€” Localization, Themes & Accessibility
+> 
+> Execute Phase 11 only under the acknowledged Master Development Instructions, approved architecture, and Phase 10.1 mandatory stateless constraint.
+> 
+> Phase 10.1 is accepted.
+> 
+> ## 1. Mandatory Engineering Rules
+> 
+> Maintain:
+> 
+> - Feature-First Clean Architecture.
+> - MVVM-style presentation.
+> - Strict Stateless UI Architecture.
+> - Riverpod as the sole application state-management solution.
+> - SOLID, DRY, KISS, YAGNI, SoC, SSOT.
+> - Explicit DI, immutability, loose coupling, and high cohesion.
+> - Centralized design system.
+> - Canonical reusable components.
+> 
+> All project-owned UI widgets must use StatelessWidget or ConsumerWidget.
+> 
+> No StatefulWidget, ConsumerStatefulWidget, State subclasses, ConsumerState, StatefulBuilder, HookWidget, HookConsumerWidget, setState, listenManual, or widget-owned mutable application state.
+> 
+> Flutter SDK and third-party internal implementations remain exempt.
+> 
+> Preserve the existing architecture compliance test.
+> 
+> ## 2. Complete Localization Audit
+> 
+> Audit all project-owned application code for user-facing text.
+> 
+> Ensure EasyLocalization covers:
+> 
+> - Application title.
+> - Notices heading.
+> - All and Unread filters.
+> - Unread count and badge labels.
+> - Mark all read.
+> - New indicator.
+> - Notice categories.
+> - Loading state.
+> - Empty state.
+> - Error state.
+> - Caught-up state.
+> - Individual and bulk save failures.
+> - Retry actions.
+> - Debug demonstration controls.
+> - Accessibility labels and announcements.
+> - Tooltips and other visible messages.
+> 
+> Maintain synchronized en.json and bn.json translation keys.
+> 
+> Remove obsolete bootstrap translation keys where no longer used.
+> 
+> No hard-coded user-facing strings in application widgets or ViewModels.
+> 
+> Internal diagnostic identifiers and developer-only logs are exempt.
+> 
+> Use natural, professional Bangla wording rather than awkward literal translations.
+> 
+> ## 3. Bilingual Notice Content
+> 
+> Verify all 12 notices render the correct title and body according to the active locale.
+> 
+> Preserve the original five corrected assessment records.
+> 
+> Ensure locale switching:
+> 
+> - Updates all visible text.
+> - Updates notice titles and bodies.
+> - Updates category labels and timestamps.
+> - Preserves read flags.
+> - Preserves selected filters.
+> - Preserves expanded notices.
+> - Preserves pending operations.
+> - Preserves Retry contexts.
+> - Does not recreate the authoritative mock runtime.
+> - Does not trigger unnecessary GET requests.
+> 
+> Do not duplicate notice collections for different locales.
+> 
+> ## 4. Localized Time Formatting
+> 
+> Review the existing publishedAt formatting.
+> 
+> Use the approved HH:mm:ss domain representation and locale-aware display formatting.
+> 
+> Ensure English and Bangla time representations are correct and readable.
+> 
+> Do not fabricate publication dates or relative timestamps.
+> 
+> If intl is directly imported, declare it as a compatible direct dependency.
+> 
+> Avoid custom date/time formatting logic where the installed localization libraries already provide suitable functionality.
+> 
+> ## 5. Language Switching
+> 
+> Provide a compact, discoverable language-switching mechanism.
+> 
+> Support:
+> 
+> - English.
+> - Bangla.
+> 
+> Reuse EasyLocalization as the locale source of truth.
+> 
+> Do not duplicate locale state unnecessarily in Riverpod.
+> 
+> Use Riverpod only for application-level orchestration where genuinely needed.
+> 
+> Preserve the single-screen architecture.
+> 
+> No separate language settings screen or additional route.
+> 
+> Use the least intrusive control consistent with the original wireframes.
+> 
+> Document any necessary visual deviation.
+> 
+> ## 6. Theme Audit & Switching
+> 
+> Review existing AppTheme, AppColors, AppTextTheme, AppThemeExtension, and centralized design tokens.
+> 
+> Support:
+> 
+> - Light mode.
+> - Dark mode.
+> - System theme preference where appropriate.
+> 
+> Use Riverpod for application-owned theme preference state.
+> 
+> Use existing persistence infrastructure only if preference persistence is justified; do not mix theme preferences with notice read-state storage.
+> 
+> Provide an unobtrusive theme-switching mechanism without adding a separate...[2404 chars truncated]...Selected filter.
+> - Expanded content.
+> - Temporary Unread-filter visibility.
+> - Optimistic operations.
+> - Pending operations.
+> - Failure queue and Retry contexts.
+> - Connectivity state.
+> 
+> No unnecessary repository reconstruction, hydration, or network simulation.
+> 
+> Maintain the existing persistence commit boundary and concurrency guarantees.
+> 
+> ## 11. Focused Tests
+> 
+> Add meaningful tests for:
+> 
+> - EN/BN translation-key synchronization.
+> - Missing or obsolete localization keys.
+> - English/Bangla notice rendering.
+> - Language switching.
+> - Locale-aware timestamp formatting.
+> - Light/dark/system theme behavior where implemented.
+> - Theme switching.
+> - State preservation across locale/theme changes.
+> - No unnecessary fetches after locale/theme changes.
+> - Accessible semantics.
+> - Unread status without color alone.
+> - Small-screen layout.
+> - Tablet layout.
+> - Landscape layout.
+> - Large text scaling.
+> - Long Bangla content.
+> - Relevant color contrast calculations.
+> - Existing strict stateless architecture compliance.
+> 
+> Use deterministic provider overrides and bounded widget pumping.
+> 
+> Do not introduce meaningless coverage-padding tests.
+> 
+> Actual device accessibility and visual verification remain scheduled for later phases.
+> 
+> ## 12. Documentation
+> 
+> Update relevant sections of:
+> 
+> - docs/ARCHITECTURE.md
+> - docs/DESIGN_SYSTEM.md
+> - docs/REQUIREMENTS.md
+> - docs/PROJECT_ANALYSIS.md
+> - docs/TECHNICAL_DECISIONS.md
+> - docs/AI_USAGE_LOG.md
+> 
+> Document:
+> 
+> - Localization architecture.
+> - Translation coverage.
+> - Language-switching mechanism.
+> - Theme preference management.
+> - Accessibility decisions.
+> - Responsive behavior.
+> - State preservation guarantees.
+> - Actual tests and verification results.
+> - Wireframe deviations and justification.
+> - Remaining device-level verification requirements.
+> 
+> Append this prompt verbatim to the AI usage log.
+> 
+> Preserve historical decisions and previous prompts.
+> 
+> ## 13. Verification
+> 
+> Use Windows-native FVM commands.
+> 
+> Perform:
+> 
+> - Dependency resolution only if required.
+> - Code generation only if annotated sources change.
+> - Formatting of affected Dart files.
+> - Localization and architecture boundary review.
+> - Full strict stateless compliance review.
+> - `fvm flutter analyze`
+> - `fvm flutter test`
+> 
+> Report actual new test count and cumulative test count.
+> 
+> Avoid redundant builds and environment checks.
+> 
+> Do not claim visual or device verification without actual evidence.
+> 
+> ## 14. Restrictions
+> 
+> - Localization, themes, responsiveness, and accessibility refinement only.
+> - No project-owned stateful widgets.
+> - No optional category filters, swipe/undo, or attachment features.
+> - No additional application routes.
+> - No separate settings screen.
+> - No unnecessary architecture redesign.
+> - No unrelated dependencies.
+> - No SDK or environment changes.
+> - No real backend or network requests.
+> - No APK/AAB builds.
+> - No external scratch files.
+> - No Git commits or remote operations.
+> - Do not begin Phase 12.
+> 
+> ## 15. Acceptance Criteria
+> 
+> - Complete EN/BN localization.
+> - All 12 bilingual notices render correctly.
+> - Language switching functional.
+> - Locale-aware time formatting functional.
+> - Light/dark theme switching functional.
+> - No hard-coded user-facing text.
+> - Accessible read/unread differentiation.
+> - Meaningful screen-reader semantics.
+> - Responsive layouts without tested overflow.
+> - Large-text support.
+> - Existing application state preserved during locale/theme changes.
+> - No unnecessary runtime recreation or fetches.
+> - Zero project-owned stateful architecture violations.
+> - Architecture compliance tests pass.
+> - All regression tests pass.
+> - Zero analyzer issues.
+> - Documentation and AI usage log updated.
+> - No unauthorized feature implementation.
+> 
+> Return the concise Master Prompt phase completion report.
+> 
+> Include actual files created/modified/removed, localization coverage, language/theme switching mechanisms, accessibility improvements, responsive test configurations, architecture compliance counts, new and cumulative test results, and remaining limitations.
+> 
+> Stop and wait for Phase 12 authorization.
+
+- **Outcome:** Localization audit completed — every user-facing string in
+  project widgets flows through EasyLocalization; added `prefs.*` and
+  `notices.semantics.*` keys to en.json/bn.json (synchronized, enforced
+  by test) and removed unused `common.close`. Language switching via new
+  `AppPreferencesMenu` (tune-icon popup in the filter Wrap) —
+  `context.setLocale` EN/BN; theme switching via new generated
+  `appThemeModeProvider` (keepAlive `Notifier<ThemeMode>`, system/
+  light/dark, session-scoped, watched by `MaterialApp.router.themeMode`).
+  A11y: `primaryStrong` + per-theme `accentText` tokens (WCAG-AA
+  verified by new contrast unit tests), composed card semantics with
+  ExcludeSemantics header, `AppFilterChip.semanticLabel` unread-count
+  announcement, `AppBadge.semanticLabel`, skeleton loading label.
+  Responsive: header actions moved into the filter Wrap (fixed measured
+  6.3px overflow at 360px/1.5x text). Tests: +10 (8 widget + 2 contrast)
+  → 159 cumulative ALL PASS; analyze clean; format clean; stateless
+  compliance test still green. Files added: app_preferences_menu.dart,
+  theme_mode_provider(.dart/.g.dart), test/helpers/pump_view.dart,
+  preferences_theme_test.dart, contrast_test.dart. No new dependencies.
 - **Human review:** pending owner confirmation.
 
 ---

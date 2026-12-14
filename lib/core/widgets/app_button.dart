@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_spacing.dart';
+import '../theme/app_colors.dart';
 
 /// Canonical teal action button (Retry, Mark all read, primary CTAs).
 /// One implementation — feature code must not restyle buttons ad hoc.
@@ -32,6 +33,9 @@ class AppButton extends StatelessWidget {
           : (icon == null ? const SizedBox.shrink() : Icon(icon)),
       label: Text(label),
       style: FilledButton.styleFrom(
+        // primaryStrong keeps white label text ≥4.5:1 (brand primary only
+        // reaches ≈3.7:1) — Phase 11 a11y decision.
+        backgroundColor: AppColors.primaryStrong,
         minimumSize: const Size(0, 44), // accessible touch target
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpace.md,

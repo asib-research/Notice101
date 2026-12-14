@@ -40,10 +40,13 @@ Unknown paths/methods → `404` DioException-shaped error → `ServerFailure`.
 - Offline: connectivity_plus stream consulted by adapter/repository; offline →
   `DioExceptionType.connectionError` → `NetworkFailure`; recovers on reconnect +
   Retry. Implementation: the adapter takes an injectable
-  `bool Function() isOnline` probe, wired in Phase 09 to `connectivityProvider`
-  (`StreamProvider<List<ConnectivityResult>>`, connectivity_plus 7.x — reads the
-  latest value, defaults online before the first event; stream errors degrade
-  to online). It simulates the offline signal only; it does NOT prove real
+  `FutureOr<bool> Function() isOnline` probe, wired in Phase 09 to
+  `connectivityProvider` (`StreamProvider<List<ConnectivityResult>>`,
+  connectivity_plus 7.x — awaits the stream's FIRST event before the initial
+  GET so offline-at-startup cannot race ahead of detection; afterwards reads
+  the latest value; stream errors degrade to online). Phase 10 review made
+  the probe async for exactly this reason. It simulates the offline signal
+  only; it does NOT prove real
   internet reachability. Connectivity changes never auto-retry failed
   mutations — recovery requires an explicit user Retry/refresh.
 - Ordering: connectivity check → one-shot failure check → delay → response.
@@ -112,8 +115,29 @@ published_at, is_read` (+ optional `attachment_url`).
 the source, so none are invented. Strategy:
 
 - Store raw string in DTO/entity (no fake dates).
-- Display: parse `HH:mm:ss` → localize via `DateFormat.Hm()` (easy_localization locale)
-  → e.g. EN "9:45 AM", BN per locale formatting. Invalid/missing → hide metadata
+- Display: parse `HH:mm:ss` → `MaterialLocalizations.formatTimeOfDay`
+  (implemented Phase 10 — locale-aware via the active MaterialLocalizations,
+  equivalent to `DateFormat.Hm()` without a direct intl dependency) → e.g.
+  EN "9:45 AM", BN per locale formatting. Invalid/missing → hide metadata
   gracefully rather than crash.
 - Ordering: preserve asset order (no sort — time-only values can't produce a reliable
   chronological order across days). Documented decision; revisit only if reviewer asks.
+
+## 7. Debug Demonstration (Phase 10)
+
+Debug builds show a flask icon (`DebugMockControlsButton`, top-right of the
+Notices header; absent in release). The sheet drives the SAME
+`MockDebugControls` instance the adapter uses:
+
+- **Loading state** — visible on every cold start/refresh for the full ~5s
+  GET delay; skeleton rows render throughout.
+- **Empty state** — enable "empty response" then pull-to-refresh → empty
+  dataset view (`AppEmptyState`). Disable to restore.
+- **Error state** — enable "fail next load once" then pull-to-refresh →
+  error view; the following attempt succeeds (one-shot).
+- **Rollback + Retry** — enable "fail next save once", then tap an unread
+  notice (or Mark all read) → optimistic update rolls back, unread
+  appearance/count restored, dark snackbar with Retry appears; Retry
+  re-attempts the same operation once.
+- **Caught-up** — mark all notices read, then switch to the Unread filter →
+  friendly caught-up view.

@@ -25,6 +25,7 @@ abstract final class AppTheme {
     cardBorder: AppColors.lightCardBorder,
     mutedText: AppColors.lightMutedText,
     accentSurface: AppColors.accentSurface,
+    accentText: AppColors.primaryStrong,
     skeletonBase: AppColors.lightSkeletonBase,
     skeletonHighlight: AppColors.lightSkeletonHighlight,
     errorSurface: AppColors.lightErrorSurface,
@@ -49,6 +50,7 @@ abstract final class AppTheme {
     cardBorder: AppColors.darkCardBorder,
     mutedText: AppColors.darkMutedText,
     accentSurface: AppColors.darkAccentSurface,
+    accentText: AppColors.darkAccentText,
     skeletonBase: AppColors.darkSkeletonBase,
     skeletonHighlight: AppColors.darkSkeletonHighlight,
     errorSurface: AppColors.darkErrorSurface,
@@ -61,6 +63,7 @@ abstract final class AppTheme {
     required Color cardBorder,
     required Color mutedText,
     required Color accentSurface,
+    required Color accentText,
     required Color skeletonBase,
     required Color skeletonHighlight,
     required Color errorSurface,
@@ -80,13 +83,14 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         side: BorderSide(color: colorScheme.outline),
-        selectedColor: AppColors.primary,
+        // Selected = accent-surface fill + primary border + accent text:
+        // filled-primary with any text color fails WCAG AA (≈3.7:1 max),
+        // so teal identity is carried by surface/border/text tokens.
+        selectedColor: accentSurface,
         labelStyle: textTheme.labelLarge?.copyWith(
           color: colorScheme.onSurface,
         ),
-        secondaryLabelStyle: textTheme.labelLarge?.copyWith(
-          color: AppColors.lightOnPrimary,
-        ),
+        secondaryLabelStyle: textTheme.labelLarge?.copyWith(color: accentText),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpace.sm,
           vertical: AppSpace.xs,
@@ -98,8 +102,11 @@ abstract final class AppTheme {
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: AppColors.lightSurface,
         ),
-        actionTextColor: AppColors.primary,
+        actionTextColor: AppColors.accentSurface,
         shape: shape,
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: accentText),
       ),
       dividerTheme: DividerThemeData(color: cardBorder, thickness: 1, space: 1),
       extensions: [
@@ -107,6 +114,7 @@ abstract final class AppTheme {
           cardBorder: cardBorder,
           mutedText: mutedText,
           accentSurface: accentSurface,
+          accentText: accentText,
           skeletonBase: skeletonBase,
           skeletonHighlight: skeletonHighlight,
           errorSurface: errorSurface,
@@ -124,6 +132,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     required this.cardBorder,
     required this.mutedText,
     required this.accentSurface,
+    required this.accentText,
     required this.skeletonBase,
     required this.skeletonHighlight,
     required this.errorSurface,
@@ -132,6 +141,11 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   final Color cardBorder;
   final Color mutedText;
   final Color accentSurface;
+
+  /// Teal text/icon accent that meets WCAG AA on this theme's surfaces —
+  /// the brand [AppColors.primary] alone only reaches ≈3.7:1 on light and
+  /// ≈3.0:1 on dark accent surfaces.
+  final Color accentText;
   final Color skeletonBase;
   final Color skeletonHighlight;
   final Color errorSurface;
@@ -141,6 +155,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     Color? cardBorder,
     Color? mutedText,
     Color? accentSurface,
+    Color? accentText,
     Color? skeletonBase,
     Color? skeletonHighlight,
     Color? errorSurface,
@@ -149,6 +164,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       cardBorder: cardBorder ?? this.cardBorder,
       mutedText: mutedText ?? this.mutedText,
       accentSurface: accentSurface ?? this.accentSurface,
+      accentText: accentText ?? this.accentText,
       skeletonBase: skeletonBase ?? this.skeletonBase,
       skeletonHighlight: skeletonHighlight ?? this.skeletonHighlight,
       errorSurface: errorSurface ?? this.errorSurface,
@@ -162,6 +178,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
       mutedText: Color.lerp(mutedText, other.mutedText, t)!,
       accentSurface: Color.lerp(accentSurface, other.accentSurface, t)!,
+      accentText: Color.lerp(accentText, other.accentText, t)!,
       skeletonBase: Color.lerp(skeletonBase, other.skeletonBase, t)!,
       skeletonHighlight: Color.lerp(
         skeletonHighlight,

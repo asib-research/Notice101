@@ -107,3 +107,86 @@ official requirements. Items marked PENDING await Phase 03 architecture planning
   are exposed via `debugFlagsProvider` returning the SAME `MockDebugControls`
   instance injected into the adapter (identity-tested); release UI gating
   deferred to Phase 10/11.
+
+- Phase 10 decisions: correctness review fixes kept minimal per mandate —
+  (a) `MockHttpAdapter.isOnline` became `FutureOr<bool>` so the adapter
+  awaits the connectivity stream's FIRST event before the initial GET,
+  closing the offline-start race without changing the provider graph;
+  (b) `_mergeReadFlags` OR-merges so a stale GET response cannot clear
+  flags committed after it started; (c) single `saveFailure` became a
+  `saveFailures` FIFO queue of `SaveFailureInfo` so multiple failed ops
+  each keep their retry context and one-time snackbar effects stay
+  associated; `consumeSaveFailure()` pops the head;
+  `retrySave([SaveFailureInfo?])` targets a specific context;
+  (d) `_reconcileAfterSaveFailure()` schedules one follow-up fetch when a
+  save fails near a commit boundary so uncertain commits reconcile against
+  authoritative state instead of blindly rolling back. UI: `NoticesView`
+  is a `ConsumerStatefulWidget` (legitimate lifecycle: a
+  `listenManual` subscription drains the one-time save-failure effect
+  queue and dedupes refresh-error snackbars); all other widgets are
+  stateless `ConsumerWidget`s. `MockDebugControls` moved to `core/debug/`
+  so presentation can reach the shared instance without importing
+  data-layer files; debug surface is a `kDebugMode`-gated
+  `DebugMockControlsButton` opening a bottom sheet — never a route,
+  shrinks to nothing in release. Time formatting uses
+  `MaterialLocalizations.formatTimeOfDay` on parsed HH:mm:ss — locale-aware
+  without adding intl as a direct dependency. Skeleton uses `AppSkeleton`
+  honoring reduced-motion via `MediaQuery`. Test infrastructure:
+  `FileSyncAssetLoader` (sync file reads) fixes EasyLocalization asset
+  loading across repeated testWidgets mounts; app-shell tests prime the
+  notices asset cache via `runAsync` + `rootBundle.loadString` because
+  the platform `flutter/assets` reply is unreliable on second mounts in a
+  test isolate. No new dependencies.
+
+- Phase 10.1 decisions (owner mandate — strict stateless UI, supersedes all
+  earlier stateful-widget exceptions): (a) `NoticesView` became a
+  `ConsumerWidget`; the `listenManual` + `_presentingSaveFailure`/
+  `_presentedLoadFailure` widget bookkeeping was replaced by declarative
+  `ref.listen(noticesProvider, …)` inside `build`. Save failures are
+  detected by identity-diffing `next.saveFailures` against
+  `previous.saveFailures` — entries absent from the previous state are
+  presented once each, then consumed via `consumeSaveFailure()`;
+  ScaffoldMessenger's built-in snackbar queue preserves FIFO ordering, so
+  the manual `.closed.whenComplete` serialization was unnecessary.
+  Load/refresh failures dedupe by `identical(loadFailure)` comparison
+  against the previous state — a new failure instance re-presents, an
+  identical re-emission does not. Retry closures capture the exact
+  `SaveFailureInfo`, unchanged. (b) `_DebugControlsSheet` became a
+  `ConsumerWidget`; `MockDebugControls` stays a plain mutable flags
+  object owned by `mockDebugControlsProvider`, and a new generated
+  `debugControlsRevisionProvider` (`Notifier<int>`) is bumped after each
+  mutation so the sheet rebuilds — chosen over converting controls to
+  immutable reactive state because the adapter reads the same instance
+  synchronously. (c) `AppSkeleton` shimmer was removed entirely — the
+  assessment requires placeholders, not animation, and a static
+  `skeletonBase` container satisfies reduced-motion trivially; no
+  controller was moved into Riverpod (explicitly discouraged by the
+  mandate). (d) Enforcement:
+  `test/architecture/stateless_ui_compliance_test.dart` strips comments
+  and string literals, then regex-scans all project-owned `lib/**`
+  (excluding `.g.dart`/`.freezed.dart`) for prohibited declarations,
+  subclasses, `setState`, lifecycle hooks, ticker mixins, widget-owned
+  controllers/subscriptions, and `listenManual`; documented as a
+  regex guard combined with manual review, not a completeness proof.
+
+- Phase 11 decisions (localization/theme/a11y refinement):
+  (a) Theme preference is a session-scoped keepAlive `Notifier<ThemeMode>`
+  (`appThemeModeProvider`) watched by `MaterialApp.router.themeMode` —
+  persistence deliberately omitted (YAGNI; read-state storage is never
+  mixed with UI preferences); switching rebuilds the theme only, never
+  the notice runtime or repository. (b) Language switching reuses
+  EasyLocalization `context.setLocale` — no duplicate locale state in
+  Riverpod. (c) One compact `AppPreferencesMenu` (tune-icon popup) inside
+  the filter `Wrap` serves both preferences — least intrusive control,
+  no new route. (d) Header actions moved into the filter `Wrap` after a
+  measured 6.3px overflow at 360px/1.5x text — reflow beats breakpoint
+  logic. (e) Accessibility tokens: `primaryStrong`/`accentText` chosen
+  by WCAG ratio computation and locked by
+  `test/core/theme/contrast_test.dart`; card semantics are composed into
+  a single labeled button node with an `ExcludeSemantics` header (no
+  duplicate announcements); the Unread chip uses
+  `AppFilterChip.semanticLabel` because FilterChip swallows
+  avatar-descendant semantics. (f) `intl` remains indirect-only —
+  `MaterialLocalizations.formatTimeOfDay` covers locale-aware time.
+  (g) Widget-test harness extracted to `test/helpers/pump_view.dart`
+  (themeMode-aware MaterialApp, optional textScale override).

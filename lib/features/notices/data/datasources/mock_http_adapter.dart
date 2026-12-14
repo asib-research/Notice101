@@ -4,9 +4,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/debug/mock_debug_controls.dart';
 import '../../../../core/storage/read_state_store.dart';
 import '../models/notice_dto.dart';
-import 'mock_debug_controls.dart';
 
 /// In-process Dio [HttpClientAdapter] that answers the four Notice 101 mock
 /// endpoints. No network is ever touched.
@@ -30,7 +30,7 @@ class MockHttpAdapter implements HttpClientAdapter {
     this.getDelay = const Duration(seconds: 5),
     this.postDelay = const Duration(milliseconds: 500),
     DateTime Function()? clock,
-    bool Function()? isOnline,
+    FutureOr<bool> Function()? isOnline,
     MockDebugControls? debugControls,
   }) : _notices = List.unmodifiable(notices),
        _readIds = <String>{
@@ -51,7 +51,7 @@ class MockHttpAdapter implements HttpClientAdapter {
   final ReadStateStore? _store;
   Future<void> _mutationQueue = Future<void>.value();
   final DateTime Function() _clock;
-  final bool Function() _isOnline;
+  final FutureOr<bool> Function() _isOnline;
 
   /// GET delay (default 5s — makes the loading state visible).
   final Duration getDelay;
@@ -127,7 +127,9 @@ class MockHttpAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     // 1. Connectivity first — offline takes precedence over everything else.
-    if (!_isOnline()) {
+    // Awaited so an async probe (initial connectivity_plus detection) is
+    // honored before the first mock request — no offline-start race.
+    if (!await _isOnline()) {
       throw _offlineError(options);
     }
 

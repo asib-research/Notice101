@@ -35,10 +35,19 @@ abstract class NoticesUiState with _$NoticesUiState {
     @Default(<String>{}) Set<String> expandedIds,
     @Default(<String>{}) Set<String> temporarilyVisibleIds,
     @Default(<String>{}) Set<String> pendingOps,
-    SaveFailureInfo? saveFailure,
+    @Default(<SaveFailureInfo>[]) List<SaveFailureInfo> saveFailures,
   }) = _NoticesUiState;
 
   const NoticesUiState._();
+
+  /// FIFO of unconsumed save failures — each entry stays associated with its
+  /// own operation so Retry contexts can't be lost when ops fail back-to-back.
+  /// The UI consumes entries one at a time via `consumeSaveFailure`.
+  List<SaveFailureInfo> get saveFailureQueue => saveFailures;
+
+  /// Oldest unconsumed failure (convenience for single-failure UIs/tests).
+  SaveFailureInfo? get saveFailure =>
+      saveFailures.isEmpty ? null : saveFailures.first;
 
   /// Authoritative unread count — derived, never stored separately.
   int get unreadCount => notices.where((n) => !n.isRead).length;

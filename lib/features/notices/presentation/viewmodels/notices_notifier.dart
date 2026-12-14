@@ -39,6 +39,7 @@ class NoticesNotifier extends _$NoticesNotifier {
   Object? _lastRepo;
   int _fetchEpoch = 0;
   bool _fetchInFlight = false;
+  bool _reconcilePending = false;
   bool _disposed = false;
   Future<void> _opQueue = Future<void>.value();
 
@@ -111,24 +112,25 @@ class NoticesNotifier extends _$NoticesNotifier {
         );
       },
     );
+
+    // A save failure during this fetch may have committed server-side after
+    // the GET was processed — run one follow-up reconcile fetch.
+    if (_reconcilePending && !_disposed) {
+      _reconcilePending = false;
+      unawaited(_fetch(isRefresh: true));
+    }
   }
 
-  /// Keeps local (optimistic/persisted) read flags for ids covered by pending
-  /// ops; everything else takes server truth.
+  /// Read flags are one-way (unread → read only), so a locally-read flag can
+  /// never be legitimately overwritten by a stale GET: `local || fresh` keeps
+  /// optimistic AND committed reads even if the GET was processed before the
+  /// POST landed. Rollback sets local false, so genuine failures still take
+  /// server truth. Pending-op tracking remains for request guards only.
   List<Notice> _mergeReadFlags(List<Notice> fresh) {
     final localById = {for (final n in state.notices) n.id: n};
-    final pendingIndividuals = state.pendingOps
-        .where((k) => k.startsWith('read:'))
-        .map((k) => k.substring(5))
-        .toSet();
-    final bulkPending = state.pendingOps.contains(_bulkKey);
     return [
       for (final n in fresh)
-        if ((bulkPending || pendingIndividuals.contains(n.id)) &&
-            localById.containsKey(n.id))
-          n.copyWith(isRead: localById[n.id]!.isRead)
-        else
-          n,
+        if (localById[n.id]?.isRead ?? false) n.copyWith(isRead: true) else n,
     ];
   }
 
@@ -149,7 +151,7 @@ class NoticesNotifier extends _$NoticesNotifier {
       ref.invalidate(noticeRepositoryProvider);
       return;
     }
-    unawaited(_fetch());
+    unawaited(_fetch(isRefresh: state.hasLoaded));
   }
 
   // ------------------------------------------------------- filter / expand
@@ -234,9 +236,9 @@ class NoticesNotifier extends _$NoticesNotifier {
         state = state.copyWith(
           notices: _upsert(state.notices, notice),
           pendingOps: _withoutPending(_readKey(id)),
-          saveFailure: state.saveFailure?.noticeId == id
-              ? null
-              : state.saveFailure,
+          saveFailures: _withoutSaveFailure(
+            (f) => !f.isBulk && f.noticeId == id,
+          ),
         );
       },
       onFailure: (_) {
@@ -248,8 +250,9 @@ class NoticesNotifier extends _$NoticesNotifier {
               n.id == id && n.isRead ? n.copyWith(isRead: false) : n,
           ],
           pendingOps: _withoutPending(_readKey(id)),
-          saveFailure: SaveFailureInfo.individual(id),
+          saveFailures: [...state.saveFailures, SaveFailureInfo.individual(id)],
         );
+        _reconcileAfterSaveFailure();
       },
     );
   }
@@ -263,9 +266,7 @@ class NoticesNotifier extends _$NoticesNotifier {
       onSuccess: (_) {
         state = state.copyWith(
           pendingOps: _withoutPending(_bulkKey),
-          saveFailure: state.saveFailure?.isBulk == true
-              ? null
-              : state.saveFailure,
+          saveFailures: _withoutSaveFailure((f) => f.isBulk),
         );
       },
       onFailure: (_) {
@@ -278,11 +279,33 @@ class NoticesNotifier extends _$NoticesNotifier {
                   : n,
           ],
           pendingOps: _withoutPending(_bulkKey),
-          saveFailure: const SaveFailureInfo.bulk(),
+          saveFailures: [...state.saveFailures, const SaveFailureInfo.bulk()],
         );
+        _reconcileAfterSaveFailure();
       },
     );
   }
+
+  /// A failed save may have committed server-side before the response was
+  /// lost (cancellation/timeout after the adapter's persist-before-publish
+  /// boundary). Refreshing reconciles local flags against authoritative
+  /// state instead of trusting the rollback blindly. Deduped by
+  /// `_fetchInFlight`; failures here only set `loadFailure` on ready state.
+  void _reconcileAfterSaveFailure() {
+    if (_disposed || !state.hasLoaded) return;
+    if (_fetchInFlight) {
+      _reconcilePending = true;
+      return;
+    }
+    unawaited(_fetch(isRefresh: true));
+  }
+
+  List<SaveFailureInfo> _withoutSaveFailure(
+    bool Function(SaveFailureInfo) matches,
+  ) => [
+    for (final f in state.saveFailures)
+      if (!matches(f)) f,
+  ];
 
   void _enqueue(Future<void> Function() op) {
     _opQueue = _opQueue.then((_) => op()).catchError((_) {});
@@ -300,20 +323,25 @@ class NoticesNotifier extends _$NoticesNotifier {
 
   // ------------------------------------------------------------------ retry
 
-  /// Consumes the one-time save failure after the UI has presented it.
+  /// Consumes the oldest unconsumed save failure after the UI presented it.
+  /// Entries stay queued so back-to-back failures each get their own effect.
   void consumeSaveFailure() {
-    if (state.saveFailure != null) {
-      state = state.copyWith(saveFailure: null);
+    if (state.saveFailures.isNotEmpty) {
+      state = state.copyWith(saveFailures: state.saveFailures.sublist(1));
     }
   }
 
-  /// Retries the last failed save using current state. Re-validates through
-  /// the normal guards — if the state already moved on (e.g. a bulk read
-  /// succeeded), this is a safe no-op.
-  void retrySave() {
-    final failure = state.saveFailure;
+  /// Retries a failed save. [target] is the exact [SaveFailureInfo] the UI
+  /// captured for its snackbar — it need not still be queued (the UI consumes
+  /// entries when presenting them). Re-validates through the normal guards,
+  /// so if state already moved on (e.g. a bulk read succeeded) it's a safe
+  /// no-op. Falls back to the oldest queued failure when omitted.
+  void retrySave([SaveFailureInfo? target]) {
+    final failure = target ?? state.saveFailure;
     if (failure == null) return;
-    state = state.copyWith(saveFailure: null);
+    state = state.copyWith(
+      saveFailures: _withoutSaveFailure((f) => identical(f, failure)),
+    );
     if (failure.isBulk) {
       markAllRead();
     } else if (failure.noticeId != null) {

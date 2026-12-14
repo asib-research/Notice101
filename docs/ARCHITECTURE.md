@@ -322,6 +322,19 @@ failed ops never persist. Obsolete ids ignored on read. Storage failures → `St
 
 ## 9. UI & Design System Architecture
 
+**Mandatory constraint (Phase 10.1, owner-established): strict stateless UI.**
+Every project-owned widget is a `StatelessWidget` or `ConsumerWidget`. Prohibited
+in `lib/`: `StatefulWidget`, `ConsumerStatefulWidget`, `State`/`ConsumerState`
+subclasses, `StatefulBuilder`, hook widgets, `setState`, widget-local mutable
+state, widget-owned lifecycle/controller/subscription management. This
+supersedes all earlier lifecycle-based exceptions. Riverpod (providers,
+notifiers, `ref.listen`/`ref.watch`) is the sole application/presentation
+state mechanism; Flutter SDK and third-party internals are exempt.
+Enforcement: `test/architecture/stateless_ui_compliance_test.dart` scans all
+project-owned `lib/**/*.dart` (excluding generated files) for prohibited
+patterns after stripping comments/strings — regex-based guard combined with
+manual review, not a completeness proof.
+
 - Theme: `ThemeData` light/dark built from `app_colors.dart` tokens (official palette
   #0891B2/#E6F6FA/#0F2530/#E5484D); `ColorScheme` + `TextTheme`; spacing/radii/icon
   tokens in `app_spacing.dart`; optional `ThemeExtension` only if a token group needs it.
@@ -330,9 +343,10 @@ failed ops never persist. Obsolete ids ignored on read. Storage failures → `St
   `views/notices/widgets`. No speculative wrappers.
 - Responsive: `ResponsiveContainer` caps content width (~680 logical px) centered;
   breakpoints for phones/tablets; SafeArea + textScaler respected.
-- Demo mechanism: `debug_flags_panel.dart` — a small, debug-build-only overflow/menu
-  entry (documented in README), plus locale/theme toggles in the same unobtrusive panel.
-  No extra screens/routes.
+- Demo mechanism: `DebugMockControlsButton` (`features/notices/presentation/
+  widgets/debug_mock_controls.dart`) — `kDebugMode`-gated icon button opening a
+  bottom sheet bound to the shared `MockDebugControls` instance; shrinks to
+  nothing in release. No extra screens/routes.
 
 ## 10. Testing Architecture
 
@@ -345,6 +359,8 @@ stream; mocktail for Dio adapter edge cases where justified.
   transitions incl. rollback/concurrency/refresh-merge.
 - **Widget:** all 7 visual states, chips+badge, expansion, snackbar retry, EN/BN,
   light/dark, small-screen/text-scale, semantics labels.
+- **Architecture compliance:** `test/architecture/stateless_ui_compliance_test.dart`
+  enforces the Phase 10.1 strict-stateless rule on all project-owned `lib/` code.
 - **Integration (`integration_test/`):** real 5s skeleton, refresh, expand+read,
   bulk read, forced failures+retry, offline→reconnect, process restart persistence.
 - Deterministic timing via injected `delay` parameters/fake clocks where possible;
@@ -423,6 +439,48 @@ Phase 09 — presentation state management implemented:
 - `data/notice_runtime.dart` consumed via `noticeBootstrapProvider` —
   hydration completes before the adapter/repository/first fetch exist.
 
+Phase 10 — Notices UI implemented (BootstrapView removed):
+- `presentation/views/notices_view.dart` — `NoticesView`
+  (`ConsumerStatefulWidget`; `listenManual` drains the one-time
+  `saveFailures` effect queue and dedupes refresh-error snackbars). Single
+  `/` GoRoute target; renders all wireframe states from `noticesProvider`.
+- `presentation/widgets/` — `NoticeFilterBar` (All/Unread chips + reactive
+  badge), `NoticeList` (lazy, id-keyed), `NoticeCard` (category icon,
+  localized title/metadata, New indicator, read/unread treatment,
+  in-place expansion), `NoticeCategoryIcon`, `NoticeExpandedContent`,
+  `NoticeListSkeleton` (5 `AppSkeleton` rows), `DebugMockControlsButton` +
+  `_DebugControlsSheet` (kDebugMode-gated).
+- Core widgets reused: `AppEmptyState` (empty + caught-up), `AppErrorState`
+  + `AppButton` (error + Retry), `AppSnackbar` (dark snackbar + Retry
+  action), `ResponsiveContainer`, `AppSkeleton`.
+- Phase 09 correctness fixes: adapter `isOnline` is now `FutureOr<bool>`
+  (initial connectivity awaited before first GET — offline-start race
+  closed); `_mergeReadFlags` OR-merges so stale GETs cannot clear committed
+  flags; `saveFailures` FIFO queue keeps per-op retry contexts;
+  `_reconcileAfterSaveFailure()` reconciles uncertain commits.
+- `core/debug/mock_debug_controls.dart` — controls moved out of the data
+  layer so presentation reaches the same instance without importing
+  data-layer files.
+- Time display: `MaterialLocalizations.formatTimeOfDay` on parsed HH:mm:ss
+  (locale-aware; no intl direct dependency). Category chips remain
+  deferred to Phase 12.
+
+Phase 10.1 — strict stateless refactoring (owner mandate):
+- `NoticesView` → `ConsumerWidget`; `listenManual` + widget-owned effect
+  drain replaced by declarative `ref.listen(noticesProvider, …)` in `build`.
+  Save failures: entries not present in the previous state are presented
+  once each (identity diff), then consumed; ScaffoldMessenger serializes
+  snackbars FIFO. Load/refresh failures: presented once per failure
+  instance via `identical` comparison — no widget-local bookkeeping.
+- `_DebugControlsSheet` → `ConsumerWidget`; flag mutations go through
+  `MockDebugControls` + `debugControlsRevisionProvider` (new generated
+  `Notifier<int>`) so indicators rebuild without `setState`.
+- `AppSkeleton` → `StatelessWidget`; shimmer `AnimationController` removed
+  in favor of a static `skeletonBase` placeholder (assessment requires
+  placeholders, not animation; reduced-motion trivially satisfied).
+- Zero remaining prohibited patterns in `lib/` (verified by grep +
+  compliance test).
+
 Phase 05 — foundation implemented: bootstrap, router, themes, tokens, widgets (see
 TECHNICAL_DECISIONS.md). Phase 04 — deps/FVM/branch (see §3a).
 
@@ -433,3 +491,24 @@ TECHNICAL_DECISIONS.md). Phase 04 — deps/FVM/branch (see §3a).
 4. **Phase 04 queued actions** — completed: `.fvmrc` pinned to 3.50.2; `material_ui`
    retained (discovered REQUIRED — see §3a note); branch renamed to `main`;
    Windows-native commands used throughout.
+
+Phase 11 — localization, theme preference & accessibility refinement:
+- `appThemeModeProvider` (generated, `Notifier<ThemeMode>`, keepAlive,
+  session-scoped) is the single source of truth for light/dark/system;
+  `MaterialApp.router.themeMode` watches it — theme changes rebuild the
+  theme only, never the notice runtime or repository.
+- `AppPreferencesMenu` (ConsumerWidget, PopupMenuButton) lives inside the
+  filter bar's `Wrap` — language via `context.setLocale` (EN/BN) and
+  theme via the provider. Header actions (Mark all read, debug controls)
+  moved into the same `Wrap` so narrow screens and large text reflow
+  instead of overflowing (fixes a measured 6.3px RenderFlex overflow at
+  360px width / 1.5x text scale).
+- Accessibility: composed card semantics (`title. time, category.
+  status`) with `ExcludeSemantics` on the visual header; `AppFilterChip`
+  gained an optional composed `semanticLabel` (Unread announces
+  "Unread, N unread notices" as button+selected); `AppBadge` gained
+  `semanticLabel`; skeleton exposes a loading label; WCAG-AA-verified
+  tokens (`primaryStrong`, per-theme `accentText`) enforced by contrast
+  unit tests in both themes.
+- i18n: `prefs.*` + `notices.semantics.*` keys added to en.json/bn.json;
+  unused `common.close` removed; key sets verified synchronized by test.

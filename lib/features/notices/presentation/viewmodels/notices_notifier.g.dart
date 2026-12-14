@@ -77,7 +77,7 @@ final class NoticesNotifierProvider
   }
 }
 
-String _$noticesNotifierHash() => r'0ebdf1163225d3b0b2ee3c0fe33bb200072bd4ed';
+String _$noticesNotifierHash() => r'c0526abd7b5685415fc07468063faa2984030fa1';
 
 /// Authoritative notices ViewModel. Single owner of the notice collection,
 /// filter, expansion, pending ops, and recoverable failures.
@@ -157,7 +157,7 @@ final class VisibleNoticesProvider
   }
 }
 
-String _$visibleNoticesHash() => r'196beff265deebe721a38976624b50071286776e';
+String _$visibleNoticesHash() => r'77369e2b005779cca4236e4a18b1272d718a0683';
 
 /// Derived: reactive unread badge count.
 
@@ -202,4 +202,4 @@ final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$unreadCountHash() => r'07cdf9a29d54353132f25a88b5e093d59ce9bde7';
+String _$unreadCountHash() => r'9583ecbd47f4be657f34ae3747ac70618d863bc0';

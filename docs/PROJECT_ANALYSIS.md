@@ -105,3 +105,26 @@ See REQUIREMENTS.md §7 RTM. Key scenarios: cold-load skeleton timing, open→re
 failed individual save rollback+retry, failed bulk rollback, offline→retry recovery,
 forced one-shot load failure, empty dataset, caught-up state, locale/theme toggles,
 restart persistence, double-tap suppression, refresh-while-saving.
+
+## 6. Phase Status Note (Phase 10)
+
+All §1 flows and §3 edge cases are now implemented and widget/unit-tested:
+skeleton timing, expansion+optimistic read, individual/bulk rollback+Retry,
+offline/error recovery path, empty/caught-up variants, EN/BN + light/dark
+rendering, double-tap suppression, refresh guards. Phase 09 correctness review
+items (offline-start race, stale-GET flag clobber, uncertain-commit reconcile,
+per-op retry contexts, temp-visible leak) are fixed and regression-tested.
+Outstanding: on-device verification of real 5s timing, process-restart
+persistence, screen recording (Phase 13); comprehensive localization,
+theme-switching UX and accessibility refinement (Phase 11); human visual
+review against wireframes (Phase 16).
+
+Phase 11 update: locale/theme switching is now exercised
+end-to-end in widget tests — EN<->BN via the preferences menu preserves
+expansion, temp-visible Unread cards, pending operations and fetch counts;
+system/light/dark theme modes verified; semantics and WCAG contrast
+covered by dedicated tests; responsive surfaces (small phone, tablet,
+landscape, 1.5x text, long Bangla content) verified overflow-free.
+Still outstanding: real-device screen-reader and visual verification
+(Phase 16); on-device skeleton timing, restart persistence and screen
+recording (Phase 13).
